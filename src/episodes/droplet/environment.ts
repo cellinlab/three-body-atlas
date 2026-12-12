@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { jupiter, radius } from './layout'
 
 // The textures carry display-referred values. This shader grades in display
 // space and writes to the default sRGB canvas without a second transfer curve.
@@ -6,8 +7,9 @@ export const env = /* glsl */ `
 uniform sampler2D galaxy;
 uniform sampler2D clouds;
 uniform float seconds;
-uniform float portrait;
-uniform float fleetPresence;
+uniform float portrait,skyLight;
+uniform vec3 jupiter,probeCenter;
+uniform float radius;
 const float pi = 3.14159265;
 float sq(float x){return x*x;}
 float bell(float d, float w){return exp(-sq(d/w));}
@@ -46,32 +48,33 @@ vec3 stars(vec3 d){
   f+=bell(length(delta),.22)*.08*pow(h,52.);
   return f*mix(vec3(1.,.79,.66),vec3(.68,.82,1.),hash(cell+.8));
 }
-vec3 planet(vec3 bg,vec3 d) {
-  vec3 axis=normalize(vec3(.462,-.863,-.212));
-  float edge = dot(d,axis)-.485+portrait*.043;
+vec3 planet(vec3 bg,vec3 d,vec3 eye) {
+  vec3 offset=jupiter-eye;
+  vec3 axis=normalize(offset);
+  float bound=sqrt(max(0.,1.-sq(radius/length(offset))));
+  float t=dot(d,axis);
+  float edge = t-bound;
   float width = max(fwidth(edge),.00045);
   vec3 air = vec3(1.,.73,.54);
   vec3 c=bg + air*(.18*exp(-abs(edge)*100.)+.44*exp(-abs(edge)*600.));
   if(edge < -width) return c;
-  float t = .485+edge-portrait*.043;
-  float bound=.485-portrait*.043;
   float root=sqrt(max(0.,t*t-bound*bound));
   vec3 n=normalize(d*(t-root)-axis);
   vec3 texN=n;
-  texN.xy=turn(-.35)*texN.xy;
-  texN.yz=turn(-.68)*texN.yz;
+  texN.xy=turn(-.24)*texN.xy;
+  texN.yz=turn(.21)*texN.yz;
   vec2 uv=sphereUV(texN);
-  uv=(uv-vec2(.5,.5))*vec2(3.,2.)+vec2(.64,.33);
+  uv.x+=.058;
   uv.x+=seconds*.00045;
   vec3 map=texture2D(clouds,uv).rgb;
   vec3 detail=texture2D(clouds,uv*vec2(3.,2.)+.4).rgb;
-  map=map*(.52+detail*.88);
+  vec3 filaments=texture2D(clouds,uv*vec2(8.,6.)+.36).rgb;
+  map=map*(.625+detail*.67)*(.84+filaments*.335);
   float sun=max(0.,dot(n,normalize(vec3(-.67,.61,-.32))));
-  float shade=smoothstep(-.15,.9,sun)*exp(-max(edge,0.)*10.);
+  float shade=smoothstep(-.15,.9,sun)*(.48+.52*exp(-max(edge,0.)*11.));
   vec3 ball=pow(map,vec3(1.3))*vec3(.89,.90,.99)*(.048+shade*1.2);
   ball+=air*(.22*exp(-root*16.)+.47*exp(-root*46.));
-  float wide=step(16.,seconds)*(1.-step(60.,seconds));
-  return mix(c,ball,smoothstep(-width,width,edge))*(1.-wide*.55*smoothstep(-.04,.015,edge));
+  return mix(c,ball,smoothstep(-width,width,edge)) * mix(1.,skyLight,smoothstep(-.025,.055,edge));
 }
 vec3 starlight(vec3 d) {
   vec3 sun=normalize(vec3(mix(-.42,-.10,portrait),mix(.066,.215,portrait),-1.));
@@ -103,7 +106,7 @@ export function createSky(uniforms: ReturnType<typeof environmentUniforms>) {
       varying vec3 ray;
       void main(){
         vec3 d=normalize(ray);
-        vec3 c=planet(dust(d)*.77+stars(d),d)+starlight(d);
+        vec3 c=planet(dust(d)*.77+stars(d)+starlight(d),d,cameraPosition);
         c+=(hash(gl_FragCoord.xy)-.5)*.012;
         gl_FragColor=vec4(c,1.);
       }`,
@@ -124,7 +127,10 @@ export function environmentUniforms(galaxy: T.Texture, clouds: T.Texture) {
     galaxy: { value: galaxy },
     clouds: { value: clouds },
     seconds: { value: 0 },
-    fleetPresence: { value: 1 },
+    jupiter: { value: jupiter },
+    radius: { value: radius },
+    probeCenter: { value: new T.Vector3() },
     portrait: { value: 0 },
+    skyLight: { value: 1 },
   }
 }

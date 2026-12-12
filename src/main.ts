@@ -1,7 +1,10 @@
 import './style.css'
 import { WebGLRenderer } from 'three'
 import { catalog } from './episodes/catalog'
-import { orbit } from './core/orbit'
+import './controls.css'
+import { clipPose, type Clip } from './core/clip'
+import { createExplorer } from './core/explore'
+import { createExportPanel } from './core/export-panel'
 import { Score } from './core/score'
 import { chapterAt, clamp, clock, two } from './core/time'
 
@@ -14,7 +17,8 @@ const seek = get<HTMLInputElement>('seek')
 const scrub = seek.parentElement!
 const hint = get('hint')
 const loading = get('loading')
-const slug = new URLSearchParams(location.search).get('episode')
+const query = new URLSearchParams(location.search)
+const slug = query.get('episode')
 const episode = catalog.find((ep) => ep.id === slug && ep.film) ?? catalog[0]
 const film = episode.film!
 const { duration, chapters } = film
@@ -54,18 +58,64 @@ async function run() {
   let width = 1,
     height = 1,
     dirty = true,
-    t = 0,
+    t = clamp(Number(query.get('t')) || 0, 0, duration),
     playing = false,
     rate = 1,
     audio = false
   let last = performance.now(),
     idleAt = 0
-  const { view, reset } = orbit(canvas, () => {
-    dirty = true
-  })
+  const explorer = exhibit.explore
+    ? createExplorer(exhibit.explore, {
+        slug: episode.id,
+        time: () => t,
+        pause: () => play(false),
+        jump,
+        wake,
+        toast,
+        openPanel,
+        dirty: () => {
+          dirty = true
+        },
+      })
+    : null
+  let preview: Clip | null = null,
+    previewTime = 0
+  function screen(clip: Clip | null) {
+    preview = clip
+    stage.classList.toggle('previewing', !!clip)
+    btn('preview-back').hidden = !clip
+    if (clip) {
+      previewTime = clip.start
+      btn('preview-back').focus()
+    } else panel.querySelector<HTMLButtonElement>('.watch')?.focus()
+    last = performance.now()
+    resize()
+  }
+  btn('preview-back').onclick = () => screen(null)
+  dialog.oncancel = (e) => {
+    if (preview) {
+      e.preventDefault()
+      screen(null)
+    }
+  }
+  const exporting = createExportPanel(
+    episode,
+    () => ({ time: t, pose: explorer?.view().pose }),
+    toast,
+    screen
+  )
+  btn('export').onclick = () => {
+    openPanel('导出视频')
+    dialog.classList.add('exporting')
+    exporting(panel)
+  }
   function resize() {
     width = stage.clientWidth
     height = stage.clientHeight
+    if (preview) {
+      width = Math.min(width, (height * 16) / 9)
+      height = (width * 9) / 16
+    }
     renderer.setPixelRatio(
       Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4400000 / (width * height)))
     )
@@ -92,12 +142,12 @@ async function run() {
   stage.addEventListener('focusin', wake)
   function jump(to: number, restore = false) {
     t = clamp(to, 0, duration)
-    if (restore) reset()
+    if (restore) explorer?.movie()
     dirty = true
     wake()
   }
   function play(on: boolean) {
-    if (on && t >= duration) jump(0, true)
+    if (on && t >= duration) jump(0)
     playing = on
     pressed('play', on, on ? '暂停' : '播放', '空格')
     last = performance.now()
@@ -162,6 +212,7 @@ async function run() {
   let wasPlaying = false
   const panel = get('panel')
   function openPanel(title: string) {
+    dialog.classList.remove('exporting')
     wasPlaying = playing
     play(false)
     get('dialog-title').textContent = title
@@ -170,6 +221,7 @@ async function run() {
     dialog.scrollTop = 0
   }
   dialog.onclose = () => {
+    if (preview) screen(null)
     if (wasPlaying) play(true)
     wake()
   }
@@ -210,7 +262,7 @@ async function run() {
     const help = document.createElement('p')
     help.className = 'help'
     help.innerHTML =
-      '拖动旋转 · 滚轮或双指缩放 · 双击复位<br>空格 播放或暂停 · ← → 跳转 5 秒 · H 隐藏界面<br><br>灵感来自刘慈欣《三体》三部曲。独立创作的交互演绎，画面中的距离与时间经过压缩。'
+      '点舰船或倒影聚焦，再点舰体查看局部<br>拖动旋转 · 滚轮或双指缩放 · 双击空白复位<br>右键平移 · WASD 飞行 · Q / E 升降 · Shift 加速<br>R 复位 · C 切换模式 · 点舰号可直接选船<br>空格 播放或暂停 · ← → 跳转 5 秒 · H 隐藏界面<br><br>灵感来自刘慈欣《三体》三部曲。独立创作的交互演绎，画面中的距离与时间经过压缩。'
     panel.append(help)
   }
   window.addEventListener('keydown', (e) => {
@@ -227,7 +279,8 @@ async function run() {
     if (key === ' ') play(!playing)
     else if (key === 'arrowleft' || key === 'arrowright') jump(t + (key === 'arrowleft' ? -5 : 5))
     else if (key === 'home') jump(0, true)
-    else if (key === 'r') reset()
+    else if (key === 'r') explorer?.reset()
+    else if (key === 'c') explorer?.toggle()
     else if (key === 'h') {
       stage.classList.toggle('idle')
       idleAt = Infinity
@@ -245,16 +298,40 @@ async function run() {
   function draw(now: number) {
     const delta = Math.max(0, (now - last) / 1000)
     last = now
+    if (preview) {
+      if (document.hidden) return
+      if (previewTime < preview.end) {
+        intensity = exhibit.frame(
+          previewTime,
+          16 / 9,
+          { pose: clipPose(preview, previewTime) },
+          canvas.height,
+          renderer
+        )
+        renderer.render(exhibit.scene, exhibit.camera)
+        get('preview-clock').textContent = clock(previewTime) + ' / ' + clock(preview.end)
+        if (audio) sound.update(previewTime, intensity, true)
+        previewTime += delta
+        return
+      }
+      screen(null)
+    }
     if (playing && !document.hidden) {
       t = Math.min(duration, t + delta * rate)
       if (t >= duration) play(false)
-      if (now > idleAt && !dialog.open && !stage.matches(':has(:focus-visible)'))
+      if (
+        !stage.classList.contains('free') &&
+        now > idleAt &&
+        !dialog.open &&
+        !stage.matches(':has(:focus-visible)')
+      )
         stage.classList.add('idle')
       dirty = true
     }
+    explorer?.update(delta)
     if (dirty) {
       stage.classList.toggle('seeking', t > 0 && t < duration)
-      intensity = exhibit.frame(t, width / height, view, canvas.height)
+      intensity = exhibit.frame(t, width / height, explorer?.view() ?? {}, canvas.height, renderer)
       renderer.render(exhibit.scene, exhibit.camera)
       seek.value = String(t)
       get('now').textContent = clock(t)
@@ -265,12 +342,14 @@ async function run() {
     if (audio) sound.update(t, intensity, playing)
   }
   draw(last)
+  explorer?.start(query)
   loading.hidden = true
   if (!reduceMotion) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380 })
   renderer.setAnimationLoop(draw)
   window.addEventListener('pagehide', (e) => {
     if (e.persisted) return
     renderer.setAnimationLoop(null)
+    explorer?.dispose()
     sound.dispose()
     exhibit.dispose()
     renderer.dispose()

@@ -30,7 +30,7 @@ test('The formation has 2000 unique positions and two departures', () => {
   assert(times[1997] < 58)
   assert(departure(59) > departure(50))
 })
-test('Both LODs have the same size and carry finite vertex data', () => {
+test('The baseline and medium LODs have the same size and carry finite vertex data', () => {
   for (const detail of [false, true]) {
     const g = vesselGeometry(detail)
     g.computeBoundingBox()
@@ -42,8 +42,8 @@ test('Both LODs have the same size and carry finite vertex data', () => {
     g.dispose()
   }
 })
-test('Seeking back recreates both instancing buffers without accumulating events', () => {
-  const fleet = createFleet(new T.Texture(), new T.Mesh())
+test('Seeking back recreates the visible instancing buffers without accumulating events', () => {
+  const fleet = createFleet(new T.Texture())
   const camera = new T.PerspectiveCamera()
   camera.position.set(1, 0.5, 43)
   function seek(t) {

@@ -9,10 +9,28 @@
   </head>
   <body>
     <main id="stage" aria-label="三体图集">
-      <canvas aria-label="三维场景，可拖动旋转、滚轮缩放、双击复位"></canvas>
+      <canvas aria-label="三维场景，拖动旋转、滚轮或捏合缩放、点选舰船或倒影、双击空白复位"></canvas>
       <header>
         <div class="brand"><img src="/orbit.svg" alt="" /><span>三体图集</span></div>
+        <div id="modes" class="glass" role="group" aria-label="观看模式" hidden>
+          <button id="movie" aria-pressed="true" title="接回导演镜头 (C)">
+            <svg viewBox="0 0 22 22">
+              <rect x="2" y="4" width="18" height="14" rx="2" />
+              <path d="M6 4v14M16 4v14M2 9h4M2 13h4M16 9h4M16 13h4" /></svg
+            >电影模式
+          </button>
+          <button id="explore" aria-pressed="false" title="暂停并接管镜头">
+            <svg viewBox="0 0 22 22">
+              <circle cx="11" cy="11" r="9.15" />
+              <path d="M15.5 6.5 12.6 12.6 6.5 15.5 9.4 9.4Z" /></svg
+            >自由探索
+          </button>
+        </div>
         <nav>
+          <button id="export" title="导出 MP4" aria-label="导出视频">
+            <svg viewBox="0 0 22 22"><path d="M11 2v12m-5-5 5 5 5-5M3 14v5h16v-5" /></svg
+            ><span>导出</span>
+          </button>
           <button id="episodes" aria-label="剧集" title="剧集">
             <svg viewBox="0 0 21 21" fill="currentColor" stroke="none">
               <path
@@ -40,6 +58,41 @@
       <section class="caption">
         <h1><span id="name"></span><span id="english" lang="en"></span></h1>
         <div class="credit"><span id="number"></span><span>/</span><span id="book"></span></div>
+      </section>
+      <button id="visit" class="glass" hidden>
+        进入舰队 <svg viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7" /></svg>
+      </button>
+      <section id="instruments" hidden aria-label="探索工具">
+        <div id="subject">
+          <div class="glass" id="ship">
+            <button id="prev" aria-label="上一艘">
+              <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button id="target" title="输入舰号"></button>
+            <button id="next" aria-label="下一艘">
+              <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div id="details" class="glass">
+            <button id="bridge">舰桥</button><button id="engine">引擎</button>
+          </div>
+        </div>
+        <div id="destinations" class="glass" role="group" aria-label="飞往"></div>
+        <div id="tools" class="glass">
+          <button id="minus" title="拉远 (-)" aria-label="拉远">
+            <svg viewBox="0 0 20 20"><path d="M3 10h14" /></svg>
+          </button>
+          <button id="plus" title="拉近 (+)" aria-label="拉近">
+            <svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14" /></svg>
+          </button>
+          <button id="reset" title="复位 (R)" aria-label="复位">
+            <svg viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 .4 5M2 3v5h5" /></svg>
+          </button>
+          <button id="views" title="保存与调取机位" aria-label="我的机位">
+            <svg viewBox="0 0 20 20"><path d="M4 2.5h12v15l-6-4-6 4z" /></svg>
+          </button>
+        </div>
+        <div id="tips">点舰船或倒影聚焦　·　滚轮缩放　·　右键平移　·　WASD 移动　·　Q / E 升降</div>
       </section>
       <footer>
         <button id="play" aria-label="播放" title="播放 (空格)" aria-pressed="false">
@@ -75,6 +128,9 @@
           </button>
         </div>
         <div id="panel"></div>
+        <button id="preview-back" class="glass" hidden>
+          ← 返回导出　<time id="preview-clock"></time>
+        </button>
       </dialog>
       <div id="loading" role="status"><img src="/orbit.svg" alt="" />载入星空</div>
     </main>

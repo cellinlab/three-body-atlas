@@ -1,22 +1,24 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three'
+import { outfit, type Point, type Station } from './vessel-outfit.ts'
+
+export const classes = ['巡星级', '弧光级', '远帆级'] as const
 
 // A survey vessel with a layered ceramic prow, an exposed keel and two
 // detached drive pods. All stations are in thousandths of one ship length.
-type Station = [z: number, halfWidth: number, halfHeight: number, dy?: number, dx?: number]
-type Point = [x: number, y: number, z: number]
 
 const bone = new Color(0xe6e2d3)
-const pearl = new Color(0xbec7cc)
 const alloy = new Color(0x748597)
 const steel = new Color(0x475568)
 const carbon = new Color(0x202b39)
 const shadow = new Color(0x101723)
-const copper = new Color(0xc28b50)
 const lamps = new Color(2.9, 2.35, 1.32)
 const halo = new Color(0.31, 1.52, 3.9)
 const plasma = new Color(3.8, 8.5, 14)
 
-export function vesselGeometry(detailed: boolean): BufferGeometry {
+export function vesselGeometry(detailed: boolean, variant = 0, hero = false): BufferGeometry {
+  const pearl = [new Color(0xbec7cc), new Color(0xc5dedb), new Color(0xcebea6)][variant] || bone
+  const copper = [new Color(0xc28b50), new Color(0x2d99ae), new Color(0xe16431)][variant] || alloy
+  const hullSkin = [new Color(0xe6e2d3), new Color(0x9db6ba), new Color(0x756958)][variant] || bone
   const positions: number[] = []
   const colours: number[] = []
 
@@ -157,7 +159,7 @@ export function vesselGeometry(detailed: boolean): BufferGeometry {
         [-340, 61, 14, 4 * d],
         [-316, 66, 14, 5 * d],
       ])
-      loft(0, d * 25, bone, [
+      loft(0, d * 25, hullSkin, [
         [-310, 67, 14],
         [-222, 63, 17, 2 * d],
         [-170, 58, 17, 2 * d],
@@ -294,7 +296,7 @@ export function vesselGeometry(detailed: boolean): BufferGeometry {
         [105, 44, 41],
         [116, 45, 42],
       ])
-      loft(x, 0, bone, [
+      loft(x, 0, hullSkin, [
         [122, 46, 43],
         [178, 54, 47],
         [215, 54, 47],
@@ -409,6 +411,13 @@ export function vesselGeometry(detailed: boolean): BufferGeometry {
     }
   }
 
+  outfit(
+    { triangle, loft, block },
+    { alloy, steel, pearl, copper, lamps, carbon, shadow, bone, plasma, halo },
+    variant,
+    detailed,
+    hero
+  )
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new Float32BufferAttribute(colours, 3))

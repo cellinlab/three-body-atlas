@@ -1,13 +1,33 @@
-import type { PerspectiveCamera, Scene } from 'three'
-
+import type { PerspectiveCamera, Scene, Vector2, Vector3, WebGLRenderer } from 'three'
+import type { Pose } from './free'
 export type Chapter = { start: number; title: string; text: string }
-export type View = { yaw: number; pitch: number; zoom: number }
+export type View = { pose?: Pose; focus?: string }
+export type Landmark = { id: string; name: string }
+export type Inspection = {
+  points: Landmark[]
+  count?: number
+  subject: (t: number) => string
+  recall?: (id: string, t: number) => number
+  label: (id: string) => string
+  position: (id: string, t: number) => Vector3 | null
+  focus: (id: string, t: number, aspect: number) => Pose
+  pick: (point: Vector2) => string | null
+  detail?: (point: Vector2, id: string) => Pose | null
+  cameraPose: () => Pose
+  closest: (pose: Pose, t: number) => Pose
+}
 export interface Exhibit {
   compose: import('./score').Composer
   scene: Scene
   camera: PerspectiveCamera
-  /** Evaluate at an absolute time. Return the musical intensity (0 to 1). */
-  frame: (seconds: number, aspect: number, view: View, pixelHeight: number) => number
+  explore?: Inspection
+  frame: (
+    seconds: number,
+    aspect: number,
+    view: View,
+    pixelHeight: number,
+    renderer: WebGLRenderer
+  ) => number
   dispose: () => void
 }
 export interface Episode {

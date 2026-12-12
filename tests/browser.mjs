@@ -1,0 +1,132 @@
+// Exercise real WebGL and pointer events, without writing any movies.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const server = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } })
+let browser
+try {
+  await server.listen()
+  const url = server.resolvedUrls.local[0]
+  browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const faults = []
+  const page = await browser.newPage({
+    viewport: { width: 1360, height: 800 },
+    reducedMotion: 'reduce',
+  })
+  page.setDefaultTimeout(12500)
+  page.on('pageerror', (err) => faults.push(err.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') faults.push(msg.text())
+  })
+  const field = (selector) => page.locator(selector)
+  const click = (selector) => field(selector).click()
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    )
+  const jump = async (t) => {
+    await field('#seek').evaluate((node, t) => {
+      node.value = t
+      node.dispatchEvent(new Event('input'))
+    }, t)
+    await settle()
+  }
+  async function frame() {
+    await settle()
+    return createHash('sha256')
+      .update(await page.screenshot({ clip: { x: 320, y: 235, width: 490, height: 300 } }))
+      .digest('hex')
+  }
+  await page.goto(url + '?t=15.36')
+  await field('#loading').waitFor({ state: 'hidden' })
+  const movie = await frame()
+  await click('#explore')
+  assert.equal(await frame(), movie, 'taking control must preserve the cinematic camera')
+  await page.mouse.move(680, 400)
+  await page.mouse.wheel(0, -320)
+  await page.waitForTimeout(200)
+  assert.notEqual(await frame(), movie, 'wheel must change the rendered image at 15.36s')
+  await click('#movie')
+  assert.equal(await frame(), movie)
+  await jump(0)
+  // Visible reflection of a ship near the front of the mirrored formation.
+  await page.mouse.click(452, 455)
+  await field('#target').waitFor({ state: 'visible' })
+  assert.match(await field('#target').textContent(), /级\s*\/\s*\d{4}/)
+  const wide = await frame()
+  await page.mouse.click(680, 400)
+  assert.notEqual(await frame(), wide, 'a second click on a hull should focus a specific detail')
+  await click('#reset')
+  assert.equal(await frame(), wide)
+  await click('#target')
+  await field('.go-form input').fill('2000')
+  await click('.go-form button')
+  assert.match(await field('#target').textContent(), /2000/)
+  await click('#next')
+  assert.match(await field('#target').textContent(), /0001/)
+  await click('#bridge')
+  const bridge = await frame()
+  await click('#views')
+  await click('.save')
+  await click('#engine')
+  assert.notEqual(await frame(), bridge)
+  await click('#views')
+  await click('.saved button:first-child')
+  assert.equal(await frame(), bridge)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(220)
+  await page.keyboard.up('w')
+  assert.notEqual(await frame(), bridge)
+  await click('#movie')
+  await jump(20)
+  await click('#play')
+  await page.waitForTimeout(230)
+  await page.mouse.move(700, 400)
+  await page.mouse.down()
+  await page.mouse.move(770, 454, { steps: 3 })
+  await page.mouse.up()
+  await settle()
+  assert.equal(await field('#play').getAttribute('aria-pressed'), 'false')
+  assert.equal(await field('#explore').getAttribute('aria-pressed'), 'true')
+  await click('#export')
+  await click('.from-here')
+  await click('[value=orbit]')
+  const from = await field('[name=start]').inputValue()
+  await click('.watch')
+  await settle()
+  assert(!(await field('#instruments').isVisible()))
+  await click('#preview-back')
+  assert.equal(await field('[name=start]').inputValue(), from)
+  await click('#close')
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [768, 960],
+    [1024, 700],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await settle()
+    const over = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#modes,nav,#tools,#subject,#details,#destinations,footer'))
+        .filter((node) => {
+          const box = node.getBoundingClientRect()
+          return (
+            box.left < -1 || box.right > innerWidth + 1 || box.top < 0 || box.bottom > innerHeight + 1
+          )
+        })
+        .map((node) => node.id || node.tagName)
+    )
+    assert.deepEqual(over, [], width + 'px')
+  }
+  assert.deepEqual(faults, [])
+  console.log(
+    'Passed camera takeover, 15.36s zoom, reflection picking, navigation, saved views, export preview and responsive layout in Chrome.'
+  )
+} finally {
+  await browser?.close()
+  await server.close()
+}

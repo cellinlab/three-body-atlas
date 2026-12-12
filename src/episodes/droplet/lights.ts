@@ -3,20 +3,25 @@ import { randomSource } from '../../core/time.ts'
 
 export function spectacle(loc: T.Vector3[], at: number[]) {
   const group = new T.Group()
-  const uniforms = { time: { value: 0 }, pixels: { value: 0 } }
+  const uniforms = { time: { value: 0 }, pixels: { value: 0 }, probe: { value: 0 } }
   const random = randomSource(724)
   for (const kind of ['lamp', 'fire', 'spark']) {
     const pos: number[] = [],
       start: number[] = [],
       velocity: number[] = []
     loc.forEach((p, i) => {
-      const n = kind === 'lamp' ? 2 : kind === 'fire' ? 1 : 17
+      const n = kind === 'lamp' ? 4 : kind === 'fire' ? 1 : 17
       for (let j = 0; j < n; j++) {
-        if (n === 2) pos.push(p.x + (j ? -0.095 : 0.095), p.y, p.z + 0.507)
+        if (n === 4 && j < 2) pos.push(p.x + (j ? -0.095 : 0.095), p.y, p.z + 0.507)
+        else if (n === 4) pos.push(p.x + (j === 2 ? 0.02 : -0.02), p.y + 0.012, p.z - 0.503)
         else pos.push(...p.toArray())
         start.push(Number.isFinite(at[i]) ? at[i] : 1000)
         const speed = 0.25 + random() * 3
-        velocity.push((random() - 0.5) * speed, (random() - 0.5) * speed, (random() - 0.5) * speed)
+        velocity.push(
+          n === 4 ? Number(j > 1) : (random() - 0.5) * speed,
+          (random() - 0.5) * speed,
+          (random() - 0.5) * speed
+        )
       }
     })
     const geo = new T.BufferGeometry()
@@ -39,7 +44,7 @@ export function spectacle(loc: T.Vector3[], at: number[]) {
   return { group, uniforms }
 }
 const vertex = `
-  uniform float time,pixels;
+  uniform float time,pixels,probe;
   attribute float start;
   attribute vec3 velocity;
   varying float age,seed,power;
@@ -55,9 +60,14 @@ const vertex = `
     gl_Position=projectionMatrix*mv;
     float scale=pixels*projectionMatrix[1][1]/(-2.*mv.z);
     #ifdef LAMP
-      if(age>0.){gl_Position=vec4(2.,0.,0.,1.);gl_PointSize=1.;return;}
-      gl_PointSize=clamp(scale*.79,4.,176.);
-      power=clamp(.47+scale*.012,.38,1.1);
+      if(age>=0.){gl_Position=vec4(2.,0.,0.,1.);gl_PointSize=1.;return;}
+      float bow=velocity.x;
+      gl_PointSize=clamp(scale*mix(.58,.05,bow),3.,mix(144.,36.,bow));
+      power=clamp(.4+scale*.01,.36,1.1)*mix(1.,.44,bow);
+      if(probe>.5){
+        gl_PointSize=clamp(scale*.26,10.,36.);
+        power=1.32;
+      }
     #else
       if(age<0. || age>9.) {gl_Position=vec4(2.,0.,0.,1.);gl_PointSize=1.;return;}
       #ifdef FIRE
