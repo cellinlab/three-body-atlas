@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#030508" />
+    <link rel="icon" href="/orbit.svg" />
+    <title>水滴 · 三体图集</title>
+  </head>
+  <body>
+    <main id="stage" aria-label="三体图集">
+      <canvas aria-label="三维场景，可拖动旋转、滚轮缩放、双击复位"></canvas>
+      <header>
+        <div class="brand"><img src="/orbit.svg" alt="" /><span>三体图集</span></div>
+        <nav>
+          <button id="episodes" aria-label="剧集" title="剧集">
+            <svg viewBox="0 0 21 21" fill="currentColor" stroke="none">
+              <path
+                d="M1 1h4v4H1zM9 1h4v4H9zM17 1h4v4h-4zM1 9h4v4H1zM9 9h4v4H9zM17 9h4v4h-4zM1 17h4v4H1zM9 17h4v4H9zM17 17h4v4h-4z"
+              />
+            </svg>
+            <span>剧集</span>
+          </button>
+          <i class="divider"></i>
+          <button id="audio" aria-label="打开声音" title="打开声音 (M)" aria-pressed="false">
+            <svg viewBox="0 0 26 24">
+              <path d="M2 8h5l6-5v18l-6-5H2z" />
+              <path class="off" d="m17 9 6 6m0-6-6 6" />
+              <path class="on" d="M17 8q4 4 0 8m3-11q7 7 0 14" />
+            </svg>
+          </button>
+          <button id="fullscreen" aria-label="全屏" title="全屏 (F)" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <path class="off" d="M2 8V2h6m8 0h6v6m0 8v6h-6m-8 0H2v-6" />
+              <path class="on" d="M2 8h6V2m8 0v6h6m0 8h-6v6m-8 0v-6H2" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <section class="caption">
+        <h1><span id="name"></span><span id="english" lang="en"></span></h1>
+        <div class="credit"><span id="number"></span><span>/</span><span id="book"></span></div>
+      </section>
+      <footer>
+        <button id="play" aria-label="播放" title="播放 (空格)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <path class="off" d="M6 3l15 9-15 9z" />
+            <path class="on" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+          </svg>
+        </button>
+        <time id="now">00:00</time>
+        <div class="scrub">
+          <div class="track">
+            <div class="fill"></div>
+            <div id="ticks"></div>
+          </div>
+          <input id="seek" type="range" min="0" max="72" step=".01" value="0" aria-label="时间轴" />
+          <output id="hint" hidden></output>
+        </div>
+        <time id="end"></time>
+        <button id="speed" title="切换播放速度" aria-label="切换播放速度">1×</button>
+        <button id="about" aria-label="场景说明" title="场景说明和章节">
+          <svg viewBox="0 0 28 28">
+            <circle cx="14" cy="14" r="12.3" />
+            <path d="M13 12h1v8m-1.5 0h3M14 8v.5" />
+          </svg>
+        </button>
+      </footer>
+      <div id="notice" role="status" hidden></div>
+      <dialog aria-labelledby="dialog-title">
+        <div class="panel-top">
+          <h2 id="dialog-title"></h2>
+          <button id="close" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M4 4l16 16m0-16L4 20" /></svg>
+          </button>
+        </div>
+        <div id="panel"></div>
+      </dialog>
+      <div id="loading" role="status"><img src="/orbit.svg" alt="" />载入星空</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
