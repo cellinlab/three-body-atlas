@@ -255,7 +255,86 @@ try {
   await jump(56)
   assert.equal(await frame(), overhead, 'the overhead shot should survive a seek and a mode switch')
   await testSound(page)
+
+  await click('#episodes')
+  await field('#panel')
+    .getByRole('button', { name: /三日连珠/ })
+    .click()
+  await page.waitForURL('**/?episode=syzygy')
+  await field('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await field('#name').innerText(), '三日连珠')
+  await jump(16.8)
+  const lifted = await frame()
+  await page.mouse.click(680, 400)
+  await settle()
+  const inspection = field('#inspection')
+  assert.equal(await inspection.getAttribute('data-id'), 'witness')
+  await inspection.getByRole('button', { name: '远去' }).click()
+  await settle()
+  assert.equal(await field('#seek').inputValue(), '27')
+  await click('#movie')
+  await jump(8.9)
+  await page.mouse.click(680, 400)
+  await settle()
+  assert.equal(await inspection.getAttribute('data-id'), 'relic')
+  await click('#movie')
+  await jump(16.8)
+  assert.equal(await frame(), lifted, 'scrubbing should replay the same suspended crowd')
+  await click('#visit')
+  await settle()
+  assert.equal(await field('#seek').inputValue(), '52')
+  assert.match(await inspection.innerText(), /三星共线/)
+  const front = await frame()
+  await inspection.getByRole('button', { name: '侧面' }).click()
+  assert.notEqual(await frame(), front)
+  await page.mouse.click(680, 369)
+  await settle()
+  assert.equal(await inspection.getAttribute('data-id'), 'sun1')
+  await inspection.getByRole('button', { name: '正面' }).click()
+  await inspection.getByRole('button', { name: '错开' }).click()
+  await settle()
+  assert.equal(await field('#seek').inputValue(), '69')
+  assert.match(await inspection.innerText(), /逐渐错开/)
+  await inspection.getByRole('button', { name: '重合' }).click()
+  assert.equal(await frame(), front)
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [660, 380],
+    [844, 390],
+    [1360, 800],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await settle()
+    const regions = await Promise.all(
+      ['#inspection', '#destinations', '#tools'].map((q) => field(q).boundingBox())
+    )
+    for (const [i, a] of regions.entries()) {
+      assert(
+        a.x >= 0 && a.y >= 0 && a.x + a.width <= width && a.y + a.height <= height,
+        'off screen at ' + width
+      )
+      for (const b of regions.slice(i + 1))
+        assert(
+          a.x + a.width <= b.x ||
+            b.x + b.width <= a.x ||
+            a.y + a.height <= b.y ||
+            b.y + b.height <= a.y,
+          'overlap at ' + width
+        )
+    }
+  }
+  await click('#movie')
+  await jump(68)
+  await click('#export')
+  assert.match(await field('.clip select option:checked').textContent(), /宇宙之眼/)
+  await click('.watch')
+  await settle()
+  assert(await field('#preview-back').isVisible())
+  await click('#preview-back')
+  await click('#close')
   assert.deepEqual(faults, [])
+  console.log('Passed Syzygy tracking, clock reversal, stellar occlusion, controls and film preview.')
   console.log(
     'Passed second-episode navigation, flag controls, responsive layout, individual picking, a moving camera and export preview.'
   )

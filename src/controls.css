@@ -348,20 +348,20 @@ main.rolling #visit {
     padding: 0 0.7em;
   }
 }
-[data-episode='human-computer'] #english {
+:is([data-episode='human-computer'], [data-episode='syzygy']) #english {
   font-size: 0.24em;
   letter-spacing: 0.55em;
 }
-[data-episode='human-computer'] #name {
+:is([data-episode='human-computer'], [data-episode='syzygy']) #name {
   font-size: 0.89em;
 }
-[data-episode='human-computer'] .glass,
+:is([data-episode='human-computer'], [data-episode='syzygy']) .glass,
 #inspection {
   background: linear-gradient(120deg, #37281fac, #140e0bd9);
   border-color: #ffe5be54;
 }
-[data-episode='human-computer'] .glass button[aria-pressed='true'],
-[data-episode='human-computer'] .glass button[aria-current='true'],
+:is([data-episode='human-computer'], [data-episode='syzygy']) .glass button[aria-pressed='true'],
+:is([data-episode='human-computer'], [data-episode='syzygy']) .glass button[aria-current='true'],
 #inspection button[aria-pressed='true'] {
   background: #fff2da;
   color: #251505;
@@ -395,13 +395,13 @@ main.rolling #visit {
   padding: 0 8px;
 }
 @media (max-width: 820px) {
-  [data-episode='human-computer'] #english {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #english {
     display: none;
   }
-  [data-episode='human-computer'] #name {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #name {
     font-size: 0.74em;
   }
-  [data-episode='human-computer'] #destinations button {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
     padding: 0 0.74em;
   }
   #inspection {
@@ -466,50 +466,50 @@ main.previewing #markers {
   }
 }
 @media (max-height: 540px) and (min-width: 625px) {
-  [data-episode='human-computer'] #instruments {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #instruments {
     display: flex;
     justify-content: center;
     gap: 8px;
   }
-  [data-episode='human-computer'] #subject {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #subject {
     display: none;
   }
-  [data-episode='human-computer'] #inspection {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection {
     position: static;
     transform: none;
     order: -1;
     font-size: 11px;
     padding: 1px 4px 1px 8px;
   }
-  [data-episode='human-computer'] #inspection span {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection span {
     padding: 0 6px;
   }
-  [data-episode='human-computer'] #inspection button {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection button {
     padding: 0 5px;
     min-height: 29px;
   }
-  [data-episode='human-computer'] #destinations button {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
     padding: 0 0.65em;
   }
 }
 @media (max-height: 540px) and (min-width: 625px) and (max-width: 710px) {
-  [data-episode='human-computer'] #instruments {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #instruments {
     gap: 4px;
     left: 4px;
     right: 4px;
   }
-  [data-episode='human-computer'] #inspection {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection {
     font-size: 10.5px;
     padding-left: 4px;
   }
-  [data-episode='human-computer'] #inspection span {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection span {
     padding: 0 4px;
   }
-  [data-episode='human-computer'] #inspection button {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection button {
     padding: 0 4px;
     font-size: 12px;
   }
-  [data-episode='human-computer'] #destinations button {
+  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
     padding: 0 0.44em;
   }
 }

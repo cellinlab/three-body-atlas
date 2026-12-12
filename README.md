@@ -1,6 +1,6 @@
 # 三体图集 · Three-Body Atlas
 
-用 Three.js 和 Web Audio 制作的实时科幻展厅。《水滴》和《人列计算机》各有 72 秒的电影。可以随时接管镜头，自由移动、检查细节、保存机位，或把选中的片段导出为视频。
+用 Three.js 和 Web Audio 制作的实时科幻展厅。《水滴》《人列计算机》《三日连珠》各有 72 秒的电影。可以随时接管镜头，自由移动、检查细节、保存机位，或把选中的片段导出为视频。
 
 ## 本地运行
 
@@ -15,8 +15,11 @@ npm run dev -- --port 5273
 
 - 《水滴》从 [电影模式](http://127.0.0.1:5273/)、[第 15.36 秒的镜面](http://127.0.0.1:5273/?t=15.36)、[0026 号舰](http://127.0.0.1:5273/?ship=26) 或 [舰队全景](http://127.0.0.1:5273/?focus=fleet) 开始。
 - 《人列计算机》从 [电影模式](http://127.0.0.1:5273/?episode=human-computer)、[三人门](http://127.0.0.1:5273/?episode=human-computer&focus=demo&t=18.8)、[跟随信使](http://127.0.0.1:5273/?episode=human-computer&focus=rider&t=37)、[芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56) 或 [整片旗阵](http://127.0.0.1:5273/?episode=human-computer&focus=whole&t=45) 开始。
+- 《三日连珠》从 [电影模式](http://127.0.0.1:5273/?episode=syzygy)、[离地的旗手](http://127.0.0.1:5273/?episode=syzygy&focus=witness&t=18)、[悬空的石台](http://127.0.0.1:5273/?episode=syzygy&t=32.5) 或 [三星侧视](http://127.0.0.1:5273/?episode=syzygy&focus=side&t=52) 开始。
 
 ## 自由探索
+
+**在《三日连珠》里点「看三日连珠」。** 从正面看，最近的太阳遮住了后面两颗。点「侧面」能看到它们相隔多远。点任意一颗可近看表面，点「错开」跳到第 69 秒，再点「重合」回到第 52 秒。选择旗手或浑仪，点「离地」后按空格，镜头会跟着它上升。
 
 **在《人列计算机》里点「试试与门」。** 切换 00、01、11、10，看后排的人根据两面输入旗作出反应。再进入「旗阵」，点击一个人或一面旗，按「看结果」回放这一门的动作。「下一门」会沿着同一列移动，「总和」会跳到最高位算完的时刻。可以试试 [252 + 23 这一列](http://127.0.0.1:5273/?episode=human-computer&focus=gate:5001249&t=10.35)。
 
@@ -50,6 +53,8 @@ npm run dev -- --port 5273
 ```sh
 npm run render -- droplet
 npm run render -- human-computer
+npm run render -- syzygy
+npm run render -- syzygy --start 47 --end 72 --fps 60
 npm run render -- human-computer --start 31 --end 43
 npm run render -- human-computer --start 56 --end 66 --fps 60
 npm run render -- droplet --start 16 --end 24 --width 1920 --height 1080 --fps 24
@@ -87,6 +92,22 @@ npm run render -- droplet --start 16 --end 24 --width 1920 --height 1080 --fps 2
 
 打开[击鼓前的片段](http://127.0.0.1:5273/?episode=human-computer&t=6.5)，按 M 开声音，按空格播放。第二集使用九条本地音轨。鼓声、马蹄和旗布会随机位改变，配乐使用古筝与管弦采样。可查看[声音设计、素材来源与重建说明](docs/human-computer-audio.md)。
 
+## 第三集 · 三日连珠
+
+| 时间 | 镜头 |
+| --- | --- |
+| 00:00 | 一轮红日，从观象台望向远山 |
+| 00:07 | 逆尘，沙粒从浑仪的铜环间升起 |
+| 00:12.5 | 脚下，旗手和自己的影子分离 |
+| 00:20 | 石台崩解，七层台基从上往下松开 |
+| 00:29 | 浑仪，铜环翻转，身后是升空的人群 |
+| 00:32.5 | [石之海](http://127.0.0.1:5273/?episode=syzygy&t=32.5)，从地面看最后一层巨石升空 |
+| 00:36 | 空阵，俯瞰人列计算机留下的印痕 |
+| 00:47 | 失声，地面声音消退，尘埃向星空汇聚 |
+| 00:54 | [宇宙之眼](http://127.0.0.1:5273/?episode=syzygy&t=54)，另外两颗太阳从两侧露出来 |
+
+取材自刘慈欣《三体》第 17 章。三颗恒星的遮挡随观察位置变化。离地、解体和大气流失按小说情节编排，天体尺度与时间经过压缩。详见[取景、运动与观测图来源](docs/syzygy.md)和[声音设计与素材来源](docs/syzygy-audio.md)。
+
 ## 验证和扩展
 
 ```sh
@@ -96,9 +117,9 @@ npm run build
 npm run preview
 ```
 
-浏览器测试需要本机 Chrome，覆盖电影接管、15.36 秒缩放、倒影选船、舰体局部聚焦、保存机位、预览、剧集切换、旗阵点选、整列求和、信使跟拍和多种屏幕尺寸。
+浏览器测试需要本机 Chrome，覆盖电影接管、15.36 秒缩放、倒影选船、舰体局部聚焦、保存机位、预览、剧集切换、旗阵点选、整列求和、信使跟拍、三星视角切换、恒星点选和多种屏幕尺寸。
 
-[剧集目录](src/episodes/catalog.ts) 已登记十个主题，前两集已可运行。增加下一期时，在 `src/episodes/<id>/` 实现 [Exhibit](src/core/types.ts)，再为对应条目注册时长、章节、动态加载函数。
+[剧集目录](src/episodes/catalog.ts) 已登记十个主题，前三集已可运行。增加下一期时，在 `src/episodes/<id>/` 实现 [Exhibit](src/core/types.ts)，再为对应条目注册时长、章节、动态加载函数。
 
 - 用绝对时间计算场景和配乐，用固定种子生成随机效果。播放器和导出器都调用同一个 `frame`。
 - 在没有 `view.pose` 时计算导演镜头。有机位时直接使用它，场景物体与摄影分开求值。参考[镜头](src/episodes/droplet/camera.ts)与[场景布局](src/episodes/droplet/layout.ts)。

@@ -50,16 +50,17 @@ export function createExplorer(world: Inspection, host: Host) {
     const data = free ? world.readout?.(active, host.time()) : null
     info.hidden = !data
     if (!data) return
-    if (info.dataset.id !== active) {
+    if (info.dataset.id !== active || info.children.length !== data.choices.length + 2) {
       info.dataset.id = active
       const title = document.createElement('b'),
         text = document.createElement('span')
-      title.textContent = data.title
       info.replaceChildren(title, text)
-      for (const option of data.choices) {
+      for (const i of data.choices.keys()) {
         const b = document.createElement('button')
-        b.textContent = option.name
         b.onclick = () => {
+          // A running timeline can change the action without changing the landmark.
+          const option = world.readout?.(active, host.time())?.choices[i]
+          if (!option) return
           host.pause()
           if (option.target) go(option.target)
           if (
@@ -73,10 +74,13 @@ export function createExplorer(world: Inspection, host: Host) {
         info.append(b)
       }
     }
-    info.children[1].textContent = data.detail
-    data.choices.forEach((item, i) =>
-      info.children[2 + i].setAttribute('aria-pressed', String(item.active))
-    )
+    if (info.children[0].textContent !== data.title) info.children[0].textContent = data.title
+    if (info.children[1].textContent !== data.detail) info.children[1].textContent = data.detail
+    data.choices.forEach((item, i) => {
+      const button = info.children[2 + i]
+      if (button.textContent !== item.name) button.textContent = item.name
+      button.setAttribute('aria-pressed', String(item.active))
+    })
   }
   let free = false,
     active = '',
