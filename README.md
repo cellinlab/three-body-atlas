@@ -1,146 +1,112 @@
-# 三体图集 · Three-Body Atlas
+<!-- bip:project:start -->
+# Three-Body Atlas · 三体图集
 
-用 Three.js 和 Web Audio 制作的实时科幻展厅。十集电影，每集 72 秒。可以随时接管镜头，自由移动、检查细节、保存机位，或把选中的片段导出为视频。
+[**Open the atlas**](https://cellinlab.github.io/three-body-atlas/) · [简体中文](README.zh-CN.md) · [Local export guide 中文](docs/guide.md#导出成片)
 
-## 本地运行
+Ten interactive worlds inspired by Liu Cixin’s *Remembrance of Earth’s Past*. Each opens on a 72-second film. Pause anywhere, take over the camera and explore the same scene in 3D.
 
-需要 Node.js 22.13 以上和支持 WebGL 2 的浏览器。安装依赖后可以离线浏览。
+[![Jupiter and a fleet reflected in the Droplet](docs/gallery/droplet.jpg)](https://cellinlab.github.io/three-body-atlas/?episode=droplet&t=8)
+
+**[01 · Droplet](docs/art-direction.md)** — [Jump to the reflection](https://cellinlab.github.io/three-body-atlas/?episode=droplet&t=15.36), drag to enter free flight, then click a reflected ship. Follow it all the way to the bridge, or [start at ship 0026](https://cellinlab.github.io/three-body-atlas/?ship=26).
+
+## Nine more worlds
+
+Click a frame to open that exact moment. The titles lead to scene notes in Chinese. For a first watch, try [the overhead shot at 00:56](https://cellinlab.github.io/three-body-atlas/?episode=human-computer&t=56) and press **Space**. A pattern that looks like a processor resolves into people raising flags.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=human-computer&amp;t=1.75"><img src="docs/gallery/human-computer.jpg" alt="Ranks of flag bearers at sunrise" width="100%"></a><br><a href="docs/human-computer.md">02 · Human Computer</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=syzygy&amp;t=70.5"><img src="docs/gallery/syzygy.jpg" alt="Three suns emerging from alignment" width="100%"></a><br><a href="docs/syzygy.md">03 · Syzygy</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=universe-647&amp;t=1.5"><img src="docs/gallery/universe-647.jpg" alt="A white cottage surrounded by wheat" width="100%"></a><br><a href="docs/universe-647.md">04 · Universe 647</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=fourth-dimension&amp;t=10.5"><img src="docs/gallery/fourth-dimension.jpg" alt="A rotating 24-cell projected into three dimensions" width="100%"></a><br><a href="docs/fourth-dimension.md">05 · The Ring</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=flatland&amp;t=65.5"><img src="docs/gallery/flatland.jpg" alt="The Sun and planets spread across a plane" width="100%"></a><br><a href="docs/flatland.md">06 · Flatland</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=sophon&amp;t=45"><img src="docs/gallery/sophon.jpg" alt="An etching vessel crossing a luminous circuit" width="100%"></a><br><a href="docs/sophon.md">07 · Sophon</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=bunker&amp;t=37.5"><img src="docs/gallery/bunker.jpg" alt="A cylindrical city behind Jupiter" width="100%"></a><br><a href="docs/bunker.md">08 · Bunker World</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=canal&amp;t=9.25"><img src="docs/gallery/canal.jpg" alt="A ship between the forested banks of the canal" width="100%"></a><br><a href="docs/canal.md">09 · Guzheng</a></td>
+    <td align="center" width="33%"><a href="https://cellinlab.github.io/three-body-atlas/?episode=blue&amp;t=63.25"><img src="docs/gallery/blue.jpg" alt="A bright doorway in a purple forest" width="100%"></a><br><a href="docs/blue.md">10 · Blue Planet</a></td>
+  </tr>
+</table>
+
+## At the controls
+
+The interface is in Chinese. Use a WebGL 2 browser. Press **Space** to play, **M** for sound and **F** for full screen.
+
+| Action | Controls |
+| --- | --- |
+| Take the camera | Drag to orbit, scroll or pinch to zoom, right-drag to pan |
+| Fly | **WASD** to move, **Q / E** for height, **Shift** for speed |
+| Return to the film | **C** switches modes at the same instant. **R** resets the view of the selected object |
+| Find a shot | Scrub the timeline, hide the interface with **H** or save a view in this browser |
+
+## Run locally and export
+
+Use Node.js 22.13 or newer. The [online atlas](https://cellinlab.github.io/three-body-atlas/) supports playback, exploration and clip previews. Encoding an MP4 runs locally with Google Chrome and FFmpeg with libx264.
 
 ```sh
+git clone https://github.com/cellinlab/three-body-atlas.git
+cd three-body-atlas
 npm ci
 npm run dev -- --port 5273
 ```
 
-右上角可切换剧集、打开声音，右下角的 ⓘ 可选章节。
-
-- 《水滴》从 [电影模式](http://127.0.0.1:5273/)、[第 15.36 秒的镜面](http://127.0.0.1:5273/?t=15.36)、[0026 号舰](http://127.0.0.1:5273/?ship=26) 或 [舰队全景](http://127.0.0.1:5273/?focus=fleet) 开始。
-- 《人列计算机》从 [电影模式](http://127.0.0.1:5273/?episode=human-computer)、[三人门](http://127.0.0.1:5273/?episode=human-computer&focus=demo&t=18.8)、[跟随信使](http://127.0.0.1:5273/?episode=human-computer&focus=rider&t=37)、[芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56) 或 [整片旗阵](http://127.0.0.1:5273/?episode=human-computer&focus=whole&t=45) 开始。
-- 《三日连珠》从 [电影模式](http://127.0.0.1:5273/?episode=syzygy)、[离地的旗手](http://127.0.0.1:5273/?episode=syzygy&focus=witness&t=18)、[悬空的石台](http://127.0.0.1:5273/?episode=syzygy&t=32.5) 或 [三星侧视](http://127.0.0.1:5273/?episode=syzygy&focus=side&t=52) 开始。
-
-| 集数 | 从头看 | 直接进入探索 | 场景说明 |
-| --- | --- | --- | --- |
-| 04 | [647 号小宇宙](http://127.0.0.1:5273/?episode=universe-647) | [跟着小鱼从一团水游到另一团水](http://127.0.0.1:5273/?episode=universe-647&t=59&focus=fish) | [田园与生态球](docs/universe-647.md) |
-| 05 | [四维碎块](http://127.0.0.1:5273/?episode=fourth-dimension) | [从环壁看魔戒坠入三维](http://127.0.0.1:5273/?episode=fourth-dimension&t=53&focus=ring) | [正二十四胞体与点阵](docs/fourth-dimension.md) |
-| 06 | [太阳系二维化](http://127.0.0.1:5273/?episode=flatland) | [从侧面观察地球展开](http://127.0.0.1:5273/?episode=flatland&t=26&focus=earth) | [行星剖层与平面](docs/flatland.md) |
-| 07 | [智子展开](http://127.0.0.1:5273/?episode=sophon) | [沿着蚀刻船看电路生长](http://127.0.0.1:5273/?episode=sophon&t=45&focus=worker) | [薄膜与镜球](docs/sophon.md) |
-| 08 | [掩体世界](http://127.0.0.1:5273/?episode=bunker) | [从亚洲一号轴心看整座城市](http://127.0.0.1:5273/?episode=bunker&t=30&focus=axis) | [街区、城壳与木星](docs/bunker.md) |
-| 09 | [古筝行动](http://127.0.0.1:5273/?episode=canal) | [近看烟囱色带错位](http://127.0.0.1:5273/?episode=canal&t=36&focus=stack) | [船体、航迹与河面](docs/canal.md) |
-| 10 | [一千八百九十万年](http://127.0.0.1:5273/?episode=blue) | [读岩层里的信](http://127.0.0.1:5273/?episode=blue&t=54&focus=stone) | [蓝星与紫色森林](docs/blue.md) |
-
-第四至十集各有五个探索地标。按空格播放，按 M 开声音。每集都有独立的[配乐与声音设计](docs/atlas-audio.md)。整套场景受刘慈欣《三体》系列启发，采用原创造型和摄影。天体距离、运动和时间经过编排，各集说明列出了模型、素材与取舍。
-
-## 自由探索
-
-**在《三日连珠》里点「看三日连珠」。** 从正面看，最近的太阳遮住了后面两颗。点「侧面」能看到它们相隔多远。点任意一颗可近看表面，点「错开」跳到第 69 秒，再点「重合」回到第 52 秒。选择旗手或浑仪，点「离地」后按空格，镜头会跟着它上升。
-
-**在《人列计算机》里点「试试与门」。** 切换 00、01、11、10，看后排的人根据两面输入旗作出反应。再进入「旗阵」，点击一个人或一面旗，按「看结果」回放这一门的动作。「下一门」会沿着同一列移动，「总和」会跳到最高位算完的时刻。可以试试 [252 + 23 这一列](http://127.0.0.1:5273/?episode=human-computer&focus=gate:5001249&t=10.35)。
-
-**在《水滴》里点水滴中间的舰影。** 镜头会飞到那艘船。再点舰体上的舷窗、甲板或支架，会以点中的表面为旋转中心。点左下角舰号，可在 0001 至 2000 之间选船。舰桥和引擎有独立机位。
-
-| 操作 | 效果 |
-| --- | --- |
-| 点击自由探索、拖动、滚轮或双指捏合 | 暂停电影并接管镜头，保留当前构图 |
-| 左键拖动、滚轮或 ± | 旋转、拉近或拉远 |
-| 右键、Shift 拖动或双指移动 | 平移，离开目标跟随 |
-| WASD、Q / E、按住 Shift | 前后左右飞行、下降或上升、加速 |
-| 双击空白或 R | 恢复当前目标机位 |
-| C 或顶部切换 | 在同一时间点切换电影与探索 |
-| 空格、左右方向键 | 播放或暂停、跳转 5 秒 |
-| H、F、M | 隐藏界面、全屏、切换声音 |
-| 右下角书签 | 保存和恢复机位、时间及目标，只存在当前浏览器和站点 |
-
-探索时也可以播放或回拖时间轴。选择水滴或仍在场的飞船后，镜头会跟随它移动。飞船消失后会解除跟随，重新定位已经消失的船时会提示并回到列阵时刻。
-
-## 导出成片
-
-本地开发或预览服务提供导出，需要 Google Chrome 和带 libx264 的 FFmpeg。普通静态托管可浏览和预览镜头，无法调用本地编码器。
-
-1. 右上角点「导出」。选择整片、一个章节或精确到小数秒的起止时间。「从当前帧开始」默认截取接下来的 4 秒。
-2. 保留导演运镜，或者先在探索中取景，再选择固定、环绕或推近。自选机位以当前世界坐标取景，时间继续推进，离开镜头的物体不会被自动追踪。第 4、10 集的不同场景采用独立比例，自选机位请在一个场景内截取，跨场景建议保留导演运镜。
-3. 点「预览」检查 16∶9 构图，按 Esc 或「返回导出」调整。可选 720p 和 1080p，均为 24 fps、H.264 视频与 48 kHz 双声道 AAC。网页静音不影响成片配乐。
-4. 开始后可关闭面板，稍后从同一入口看进度、取消或下载。刷新页面会丢失当前任务入口。已完成的文件保留在项目的 `exports/` 中。
-
-也可以用命令行逐帧导出。
+Open [localhost](http://127.0.0.1:5273/) and choose **导出** for a full film, chapter or custom shot. Or render the ten-second dive into the human computer from the terminal.
 
 ```sh
-npm run render -- droplet
-npm run render -- human-computer
-npm run render -- syzygy
-npm run render -- universe-647
-npm run render -- fourth-dimension
-npm run render -- flatland
-npm run render -- sophon
-npm run render -- bunker
-npm run render -- canal
-npm run render -- blue
-npm run render -- syzygy --start 47 --end 72 --fps 60
-npm run render -- human-computer --start 31 --end 43
 npm run render -- human-computer --start 56 --end 66 --fps 60
-npm run render -- droplet --start 16 --end 24 --width 1920 --height 1080 --fps 24
 ```
 
-## 第一集 · 水滴
+Output goes to `exports/`. The [guide](docs/guide.md) covers custom camera moves, resolutions and all ten episode IDs.
 
-| 时间 | 镜头 |
-| --- | --- |
-| 00:00 | 镜面，向水滴上的舰队倒影推进 |
-| 00:16 | 列阵，沿 0026 号舰后方接近 |
-| 00:20 | 擦过舰桥，从舷窗与舰号掠过 |
-| 00:24 | 两千艘，从近舰拉到整片方阵 |
-| 00:34 | 第一束光，掠过阵列边缘 |
-| 00:48 | 火海，蓝白舰灯逐渐熄灭 |
-| 01:00 | 余烬，回看水滴表面 |
+## Build and contribute
 
-本作是受刘慈欣《三体Ⅱ·黑暗森林》启发的独立视觉演绎。三种舰型、舷号、飞行路线和摄影均为本项目设计。天体距离、物体尺寸和时间经过压缩，舰船仅建模外部。镜面用水滴中心的六面环境贴图捕捉舰队，极近距离会有视差。详见[美术与贴图来源](docs/art-direction.md)。
+Run `npm test` and `npm run build`. With Chrome installed, `npm run test:browser` checks camera controls, picking and episode changes. The [Pages workflow](.github/workflows/pages.yml) builds the static player under the repository path on pushes to `main`.
 
-## 第二集 · 人列计算机
+Start with the [episode catalog](src/episodes/catalog.ts) and the [scene interface](src/core/types.ts). A scene evaluates its state at a given time so that scrubbing and offline rendering agree. For camera issues, include the episode, timestamp and browser in your [report](https://github.com/cellinlab/three-body-atlas/issues).
 
-| 时间 | 镜头 |
-| --- | --- |
-| 00:00 | 秦一号，晨光里从大纛移到观象台 |
-| 00:08 | 第一声鼓，鼓槌在第 9 秒触及鼓面 |
-| 00:11 | 三人一门，走完与门的四种输入 |
-| 00:23 | 涟漪，低空越过接力传递的旗阵 |
-| 00:31 | 总线，跟随中央大道上的信使 |
-| 00:43 | 进位，回到人群上方看局部运算 |
-| 00:49 | 三千万，从阵中拉升到完整的正俯视 |
-| 00:56 | [芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56)，从六公里见方的旗阵推近到一名举旗的士兵 |
-| 01:06 | 观象台，回看平原尽头 |
+## Credits
 
-按六公里见方安排三千万个阵中位置，每列四十组三人门，共二十五万列并行做八位加法。近处有立体人物、阵旗、骑队与高台，远处对同一份运算数据做空间采样。旗阵演示加法，骑队表现信息运输，没有实现小说中整机的轨道预测。详见[人列计算机的时序、取景与素材说明](docs/human-computer.md)。
+An independent, unofficial interpretation of Liu Cixin’s novels. The models compress time and distance for the camera. Scene notes document visual references, generated textures and astronomical imagery. Audio sources and credits cover [Human Computer](docs/human-computer-audio.md), [Syzygy](docs/syzygy-audio.md) and [episodes 04–10](docs/atlas-audio.md).
+<!-- bip:project:end -->
 
-打开[击鼓前的片段](http://127.0.0.1:5273/?episode=human-computer&t=6.5)，按 M 开声音，按空格播放。第二集使用九条本地音轨。鼓声、马蹄和旗布会随机位改变，配乐使用古筝与管弦采样。可查看[声音设计、素材来源与重建说明](docs/human-computer-audio.md)。
+## 给 GitHub 读者的礼物
 
-## 第三集 · 三日连珠
+欢迎来[造物矩阵](https://zaowujuzhen.com/about)看看大家正在做的作品，分享你自己的创作过程。用兑换码 **GITHUB** 可以[领取一个月的造物矩阵会员](https://zaowujuzhen.com/prime?plan=monthly&discount=GITHUB)，每个账号一次。
 
-| 时间 | 镜头 |
-| --- | --- |
-| 00:00 | 一轮红日，从观象台望向远山 |
-| 00:07 | 逆尘，沙粒从浑仪的铜环间升起 |
-| 00:12.5 | 脚下，旗手和自己的影子分离 |
-| 00:20 | 石台崩解，七层台基从上往下松开 |
-| 00:29 | 浑仪，铜环翻转，身后是升空的人群 |
-| 00:32.5 | [石之海](http://127.0.0.1:5273/?episode=syzygy&t=32.5)，从地面看最后一层巨石升空 |
-| 00:36 | 空阵，俯瞰人列计算机留下的印痕 |
-| 00:47 | 失声，地面声音消退，尘埃向星空汇聚 |
-| 00:54 | [宇宙之眼](http://127.0.0.1:5273/?episode=syzygy&t=54)，另外两颗太阳从两侧露出来 |
+<!-- bip:creator:start -->
+## 关于作者
 
-取材自刘慈欣《三体》第 17 章。三颗恒星的遮挡随观察位置变化。离地、解体和大气流失按小说情节编排，天体尺度与时间经过压缩。详见[取景、运动与观测图来源](docs/syzygy.md)和[声音设计与素材来源](docs/syzygy-audio.md)。
+你好，我是 **Cell 细胞**。我写代码，也写文章，把好奇心做成作品，探索更自主的工作与生活。
 
-## 验证和扩展
+- [个人站 · cellinlab.com](https://cellinlab.com/)：作品、文章与联系入口。
+- [造物矩阵](https://zaowujuzhen.com/about)：连接正在创造的人、作品与实践；公开创作记录、会员内容与交流是其中的一部分。
+- [X · @cellinlab](https://x.com/cellinlab)：公开探索和开发进展。
 
-```sh
-npm test
-npm run test:browser
-npm run build
-npm run preview
-```
+扫码加我微信，备注 **GitHub** 就行。点击图片可查看原图。
 
-浏览器测试需要本机 Chrome，覆盖电影接管、15.36 秒缩放、倒影选船、舰体局部聚焦、保存机位、预览、剧集切换、旗阵点选、整列求和、信使跟拍、三星视角切换、恒星点选、第四至十集的 35 个地标、跨场景取景和多种屏幕尺寸。
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="public/wetouch/wechat.webp"><img src="public/wetouch/wechat.webp" alt="Cell 细胞个人微信二维码" width="180"></a><br>个人微信</td>
+    <td align="center" width="33%"><a href="public/wetouch/wechat-channels.webp"><img src="public/wetouch/wechat-channels.webp" alt="Cell 细胞视频号二维码" width="180"></a><br>视频号</td>
+    <td align="center" width="33%"><a href="public/wetouch/wechat-official.webp"><img src="public/wetouch/wechat-official.webp" alt="Cell 细胞呀微信公众号二维码" width="180"></a><br>公众号 · Cell 细胞呀</td>
+  </tr>
+</table>
 
-[剧集目录](src/episodes/catalog.ts) 已有十集可播放。新增剧集可复用[通用场景入口](src/episodes/exhibit.ts)，提供分镜、地标、更新函数与音轨。也可在 `src/episodes/<id>/` 实现 [Exhibit](src/core/types.ts)，再为对应条目注册时长、章节、动态加载函数。
+## 赞助
 
-- 用绝对时间计算场景和配乐，用固定种子生成随机效果。播放器和导出器都调用同一个 `frame`。
-- 在没有 `view.pose` 时计算导演镜头。有机位时直接使用它，场景物体与摄影分开求值。参考[镜头](src/episodes/droplet/camera.ts)与[场景布局](src/episodes/droplet/layout.ts)。
-- 可选的 `explore` 提供地标、定位、拾取和机位约束。播放器负责手势、时间、书签和片段导出。舰号及舰桥、引擎按钮只在存在 `ship:` 地标时显示。
-- 访问 `/?episode=<id>` 检查暂停、回拖、章节边界和纵屏。使用 `npm run render -- <id>` 导出。构建与成片目录不进入 Git。
+如果这些项目对你有帮助，也欢迎支持我的持续探索。
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="public/sponsor/zfb.webp" alt="支付宝赞助二维码" width="180"><br>支付宝</td>
+    <td align="center" width="50%"><img src="public/sponsor/wx.webp" alt="微信赞赏二维码" width="180"><br>微信赞赏</td>
+  </tr>
+</table>
+<!-- bip:creator:end -->
+
+## License
+
+[MIT](LICENSE) for the project code. The novels, quoted text and third-party media remain subject to their respective rights and licenses.

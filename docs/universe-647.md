@@ -1,12 +1,12 @@
 # 647 号小宇宙 · 五公斤的世界
 
-取材自刘慈欣《三体Ⅲ·死神永生》第六部[时间之外，我们的宇宙](https://www.99csw.com/book/3317/111969.htm)。前半段从一株麦子出发，看到同一片田园在远方重复。后半段的世界只剩下几团水、一片草和一颗还亮着的小太阳。
+取材自刘慈欣《三体Ⅲ·死神永生》第六部〈时间之外，我们的宇宙〉。前半段从一株麦子出发，看到同一片田园在远方重复。后半段的世界只剩下几团水、一片草和一颗还亮着的小太阳。
 
 ## 镜头与玩法
 
-- [溪边白屋](http://127.0.0.1:5273/?episode=universe-647&t=12&focus=house)旁有蓝色窗帘、花箱和三台收起四肢的农用机器人。选「尾声」看月光，再按 C 接回导演镜头。
-- [归还空气](http://127.0.0.1:5273/?episode=universe-647&t=41&focus=door)时，转到侧面，观察漩涡和漂浮的液球如何汇入门中。
-- [生态球](http://127.0.0.1:5273/?episode=universe-647&t=55&focus=sphere)可以放大到透明壳内。点[小鱼](http://127.0.0.1:5273/?episode=universe-647&t=59&focus=fish)并按空格，跟它从一团水游往另一团水。第 65 秒后点[露珠](http://127.0.0.1:5273/?episode=universe-647&t=65&focus=dew)，看高光沿着曲面移动。
+- [溪边白屋](https://cellinlab.github.io/three-body-atlas/?episode=universe-647&t=12&focus=house)旁有蓝色窗帘、花箱和三台收起四肢的农用机器人。选「尾声」看月光，再按 C 接回导演镜头。
+- [归还空气](https://cellinlab.github.io/three-body-atlas/?episode=universe-647&t=41&focus=door)时，转到侧面，观察漩涡和漂浮的液球如何汇入门中。
+- [生态球](https://cellinlab.github.io/three-body-atlas/?episode=universe-647&t=55&focus=sphere)可以放大到透明壳内。点[小鱼](https://cellinlab.github.io/three-body-atlas/?episode=universe-647&t=59&focus=fish)并按空格，跟它从一团水游往另一团水。第 65 秒后点[露珠](https://cellinlab.github.io/three-body-atlas/?episode=universe-647&t=65&focus=dew)，看高光沿着曲面移动。
 
 ## 空间与尺度
 

@@ -4,10 +4,10 @@
 
 ## 自由探索
 
-- [巨眼 · 第 22 秒](http://127.0.0.1:5273/?episode=sophon&t=22&focus=eye)。转到侧面再按空格，观察虹膜褪去时球体表面的倒影。
-- [薄膜 · 第 35 秒](http://127.0.0.1:5273/?episode=sophon&t=35&focus=shell)。从侧面看薄膜的边界怎样沿球面推进。
-- [蚀刻船 · 第 45 秒](http://127.0.0.1:5273/?episode=sophon&t=45&focus=worker)。滚轮拉近舱窗、桁架和蚀刻点，点「全景」看整片电路。
-- [四颗镜球 · 第 69 秒](http://127.0.0.1:5273/?episode=sophon&t=69&focus=orbs)。点一颗镜球后转动视角，可以在它的曲面上找到下方的行星。
+- [巨眼 · 第 22 秒](https://cellinlab.github.io/three-body-atlas/?episode=sophon&t=22&focus=eye)。转到侧面再按空格，观察虹膜褪去时球体表面的倒影。
+- [薄膜 · 第 35 秒](https://cellinlab.github.io/three-body-atlas/?episode=sophon&t=35&focus=shell)。从侧面看薄膜的边界怎样沿球面推进。
+- [蚀刻船 · 第 45 秒](https://cellinlab.github.io/three-body-atlas/?episode=sophon&t=45&focus=worker)。滚轮拉近舱窗、桁架和蚀刻点，点「全景」看整片电路。
+- [四颗镜球 · 第 69 秒](https://cellinlab.github.io/three-body-atlas/?episode=sophon&t=69&focus=orbs)。点一颗镜球后转动视角，可以在它的曲面上找到下方的行星。
 
 ## 模型与视觉设定
 

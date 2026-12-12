@@ -1,13 +1,13 @@
 # 四维碎块 · 从翘曲点到墓地
 
-取材自刘慈欣《三体Ⅲ·死神永生》第二部[奥尔特星云外的两艘飞船](https://m.99csw.com/book/3317/111952.html)。这一集跟随一艘考察艇，把两个难题放到同一段航程里。向第四个方向转身，会看见什么？只知道一个物体的方向，却量不出距离，接近它时又会发生什么？
+取材自刘慈欣《三体Ⅲ·死神永生》第二部〈奥尔特星云外的两艘飞船〉。这一集跟随一艘考察艇，把两个难题放到同一段航程里。向第四个方向转身，会看见什么？只知道一个物体的方向，却量不出距离，接近它时又会发生什么？
 
 ## 自由探索
 
-- [翘曲点](http://127.0.0.1:5273/?episode=fourth-dimension&t=8&focus=facet)可以暂停后转动观察，也可以按空格看顶点向内与向外运动。前者改变三维视角，后者改变四维投影。
-- [穿环](http://127.0.0.1:5273/?episode=fourth-dimension&t=24)时镜头跟在艇后。选「环壁」能近看铜色管线、分区和横向结构。
-- [点阵](http://127.0.0.1:5273/?episode=fourth-dimension&t=33&focus=receiver)从八行八列开始。第 38 秒，最后一幅 57 点的图案消失，接收器亮出数字 56。
-- 在[魔戒](http://127.0.0.1:5273/?episode=fourth-dimension&t=53&focus=ring)与尘埃之间回拖时间轴，或者点「完整」「坠落」「尘埃」比较三个时刻。
+- [翘曲点](https://cellinlab.github.io/three-body-atlas/?episode=fourth-dimension&t=8&focus=facet)可以暂停后转动观察，也可以按空格看顶点向内与向外运动。前者改变三维视角，后者改变四维投影。
+- [穿环](https://cellinlab.github.io/three-body-atlas/?episode=fourth-dimension&t=24)时镜头跟在艇后。选「环壁」能近看铜色管线、分区和横向结构。
+- [点阵](https://cellinlab.github.io/three-body-atlas/?episode=fourth-dimension&t=33&focus=receiver)从八行八列开始。第 38 秒，最后一幅 57 点的图案消失，接收器亮出数字 56。
+- 在[魔戒](https://cellinlab.github.io/three-body-atlas/?episode=fourth-dimension&t=53&focus=ring)与尘埃之间回拖时间轴，或者点「完整」「坠落」「尘埃」比较三个时刻。
 
 ## 四维与三维之间
 

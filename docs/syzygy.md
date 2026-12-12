@@ -4,9 +4,9 @@
 
 ## 可以自己换个位置看
 
-- [跟着旗手离地](http://127.0.0.1:5273/?episode=syzygy&focus=witness&t=12)。按空格播放，转动镜头看他与地面影子的距离。悬浮时点选旁边的人，镜头会改为跟随那个人。
-- [从石台下看天光](http://127.0.0.1:5273/?episode=syzygy&t=32.5)。按空格，越过悬空的最后一层石块，接着从空中看同一片平原。可以和上一集[第 56 秒的俯视镜头](http://127.0.0.1:5273/?episode=human-computer&t=56)对照。
-- [对着太阳看](http://127.0.0.1:5273/?episode=syzygy&focus=suns&t=52)。保持时间暂停，点「侧面」绕开前面那颗恒星。点一颗恒星，滚轮推近表面。「错开」和「重合」会同时切换时间与机位。
+- [跟着旗手离地](https://cellinlab.github.io/three-body-atlas/?episode=syzygy&focus=witness&t=12)。按空格播放，转动镜头看他与地面影子的距离。悬浮时点选旁边的人，镜头会改为跟随那个人。
+- [从石台下看天光](https://cellinlab.github.io/three-body-atlas/?episode=syzygy&t=32.5)。按空格，越过悬空的最后一层石块，接着从空中看同一片平原。可以和上一集[第 56 秒的俯视镜头](https://cellinlab.github.io/three-body-atlas/?episode=human-computer&t=56)对照。
+- [对着太阳看](https://cellinlab.github.io/three-body-atlas/?episode=syzygy&focus=suns&t=52)。保持时间暂停，点「侧面」绕开前面那颗恒星。点一颗恒星，滚轮推近表面。「错开」和「重合」会同时切换时间与机位。
 
 ## 遮挡、升力与尺度
 

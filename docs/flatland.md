@@ -4,9 +4,9 @@
 
 ## 三个机位
 
-- [地球 · 第 26 秒](http://127.0.0.1:5273/?episode=flatland&t=26&focus=earth)。按「接触前」「跌落」「展开」切换时间，拖到侧面看球体在平面上方还剩多少。往后播放几秒，可以看到海洋外侧出现六角形冰晶。
-- [太阳 · 第 44 秒](http://127.0.0.1:5273/?episode=flatland&t=44&focus=sun)。选「展开」再把镜头拉近，观察日珥如何越过金色的边缘，向外翻卷。
-- [整幅画 · 第 66 秒](http://127.0.0.1:5273/?episode=flatland&t=66&focus=all)。点右上方的土星或画面中其他行星可逐个观看。按空格看余光消退。
+- [地球 · 第 26 秒](https://cellinlab.github.io/three-body-atlas/?episode=flatland&t=26&focus=earth)。按「接触前」「跌落」「展开」切换时间，拖到侧面看球体在平面上方还剩多少。往后播放几秒，可以看到海洋外侧出现六角形冰晶。
+- [太阳 · 第 44 秒](https://cellinlab.github.io/three-body-atlas/?episode=flatland&t=44&focus=sun)。选「展开」再把镜头拉近，观察日珥如何越过金色的边缘，向外翻卷。
+- [整幅画 · 第 66 秒](https://cellinlab.github.io/three-body-atlas/?episode=flatland&t=66&focus=all)。点右上方的土星或画面中其他行星可逐个观看。按空格看余光消退。
 
 ## 运动与取景
 

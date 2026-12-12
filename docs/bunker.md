@@ -1,12 +1,12 @@
 # 掩体世界 · 从道路到木星阴影
 
-取材自刘慈欣《三体Ⅲ·死神永生》第四部[掩体纪元 11 年，掩体世界](https://www.99csw.com/book/3317/111959.htm)。镜头从亚洲一号的傍晚开始，先顺着车流抬头看见倒悬的城市，再向中轴飞行，最后飞出城外，观察木星背面的整个群落。
+取材自刘慈欣《三体Ⅲ·死神永生》第四部〈掩体纪元 11 年，掩体世界〉。镜头从亚洲一号的傍晚开始，先顺着车流抬头看见倒悬的城市，再向中轴飞行，最后飞出城外，观察木星背面的整个群落。
 
 ## 自由探索
 
-- [街道](http://127.0.0.1:5273/?episode=bunker&t=4&focus=street)旁可以点选楼宇，按空格跟随楼顶绕轴旋转。点「夜晚」观察亮灯后的楼群。
-- [轴心](http://127.0.0.1:5273/?episode=bunker&t=30&focus=axis)的三个人造太阳相隔十千米。用滚轮改变距离，向外拉可以穿过城壳。按 R 返回。
-- 从[木卫二接近时](http://127.0.0.1:5273/?episode=bunker&t=46)按空格观看冰面掠过。换到[城群](http://127.0.0.1:5273/?episode=bunker&t=66&focus=cluster)可单独点选任意一座城市，或直达球形的[北美一号](http://127.0.0.1:5273/?episode=bunker&t=57&focus=station:1)。
+- [街道](https://cellinlab.github.io/three-body-atlas/?episode=bunker&t=4&focus=street)旁可以点选楼宇，按空格跟随楼顶绕轴旋转。点「夜晚」观察亮灯后的楼群。
+- [轴心](https://cellinlab.github.io/three-body-atlas/?episode=bunker&t=30&focus=axis)的三个人造太阳相隔十千米。用滚轮改变距离，向外拉可以穿过城壳。按 R 返回。
+- 从[木卫二接近时](https://cellinlab.github.io/three-body-atlas/?episode=bunker&t=46)按空格观看冰面掠过。换到[城群](https://cellinlab.github.io/three-body-atlas/?episode=bunker&t=66&focus=cluster)可单独点选任意一座城市，或直达球形的[北美一号](https://cellinlab.github.io/three-body-atlas/?episode=bunker&t=57&focus=station:1)。
 
 ## 几何与时间
 

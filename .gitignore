@@ -8,3 +8,12 @@ dist/
 exports/
 
 __pycache__/
+.ruff_cache/
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.pem
+*.key
+*.p12
+.npmrc
