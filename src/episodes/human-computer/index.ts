@@ -19,7 +19,7 @@ export async function createExhibit(): Promise<Exhibit> {
   )
   const bits = createLogic()
   const env = landscape(dawn, dirt, bits, scene)
-  const array = createArray(bits)
+  const array = createArray(bits, sunDirection)
   const tower = createArchitecture()
   const riders = createCouriers()
   const standardsField = standards()

@@ -60,11 +60,10 @@ function batch(low: boolean, limit: number) {
       at(j + 1, 0)
       at(j + 1, 1)
       at(j, 1)
-      if (!low || y > 1.4) {
-        at(j, 1)
-        at(j + 1, 1)
-        point(sx, y + h, 0, c, part)
-      }
+      // The tops of shoulders are visible even in the distant overhead shot.
+      at(j, 1)
+      at(j + 1, 1)
+      point(sx, y + h, 0, c, part)
     }
   }
   if (low) {
@@ -91,13 +90,13 @@ function batch(low: boolean, limit: number) {
     const cuts = low ? 1 : 3
     for (let i = 0; i < cuts; i++)
       panel(
-        (i * 0.42) / cuts,
-        0.46,
+        (i * 0.396) / cuts,
+        0.437,
         (-i * 0.06) / cuts,
-        0.42 / cuts,
-        0.32,
+        0.396 / cuts,
+        0.319,
         -0.06 / cuts,
-        j < 0 ? 0x1b1919 : 0xffefd2,
+        j < 0 ? 0x1b1e24 : 0xf3e8d0,
         j * 3
       )
   }
@@ -127,8 +126,12 @@ function batch(low: boolean, limit: number) {
      if(part!=0.){
        float side=sign(part);
        float k=side<0.?op.z:1.-op.z;
-       float a=(1.-k)*2.88;
-       vec3 hand=vec3(side*.35,1.40+.52*cos(a),-.18-.46*sin(a));
+       // Match the close model's different reaches for the two flags.
+       float arc=4.*k*(1.-k);
+       float arm=mix(2.72,side<0.?.216:.49,k);
+       float reach=.58+k*(side<0.?-.048:.003);
+       vec3 hand=vec3(side*(.341-.125*arc),1.405+reach*cos(arm),-reach*sin(arm));
+       float a=.031+3.029*(1.-k);
        if(abs(part)<1.5){
           vec3 shoulder=vec3(side*.20,1.40,0.);
           vec3 along=normalize(hand-shoulder);
@@ -180,13 +183,17 @@ function batch(low: boolean, limit: number) {
   }
 }
 
-export function createArray(bits: Uint8Array) {
+export function createArray(bits: Uint8Array, sun: T.Vector3) {
   const group = new T.Group()
   const high = createOperators(60)
   const mid = batch(false, 5100),
     far = batch(true, 94000)
   const persons: Operator[] = []
   const sphere = new T.Sphere(new T.Vector3(), 2)
+  // At sunrise a nearby flag can cast a shadow nearly ten metres long.
+  // Extend the culling volume along that shadow for off-screen casters.
+  const shadowOffset = new T.Vector3(sun.x, 0, sun.z).multiplyScalar(-1.4 / sun.y)
+  const shadow = new T.Sphere(new T.Vector3(), sphere.radius + shadowOffset.length())
   const frustum = new T.Frustum(),
     matrix = new T.Matrix4()
   const xv = Array.from({ length: columns }, (_, i) => cx(i)),
@@ -239,9 +246,23 @@ export function createArray(bits: Uint8Array) {
           const d = (xv[c] - eye.x) ** 2 + rowSq
           if (d > radius * radius) continue
           sphere.center.set(xv[c], 1.4, zv[r])
-          if (i !== focus && !frustum.intersectsSphere(sphere)) continue
-          if (d < 15 * 15 || i === focus) nearby.push({ i, distance: i === focus ? -1 : d })
-          else add(i, d < 40 * 40 ? 1 : 0)
+          if (i !== focus && !frustum.intersectsSphere(sphere)) {
+            if (d < 44 ** 2) {
+              shadow.center.addVectors(sphere.center, shadowOffset)
+              if (frustum.intersectsSphere(shadow)) add(i, 1)
+            }
+            continue
+          }
+          if (d < 15 * 15 || i === focus) {
+            nearby.push({ i, distance: i === focus ? -1 : d })
+            continue
+          }
+          // Stagger changes by gate rather than replacing an entire ring
+          // at once. The same column and row always give the same thresholds.
+          const hash = Math.imul(i ^ (i >>> 12), 0x9e3779b1)
+          const blend = ((hash ^ (hash >>> 16)) & 0xffff) / 65535
+          if (d > (radius - 52 * blend) ** 2) continue
+          add(i, d < (32 + 12 * blend) ** 2 ? 1 : 0)
         }
       }
       nearby.sort((a, b) => a.distance - b.distance)

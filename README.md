@@ -14,7 +14,7 @@ npm run dev -- --port 5273
 右上角可切换剧集、打开声音，右下角的 ⓘ 可选章节。
 
 - 《水滴》从 [电影模式](http://127.0.0.1:5273/)、[第 15.36 秒的镜面](http://127.0.0.1:5273/?t=15.36)、[0026 号舰](http://127.0.0.1:5273/?ship=26) 或 [舰队全景](http://127.0.0.1:5273/?focus=fleet) 开始。
-- 《人列计算机》从 [电影模式](http://127.0.0.1:5273/?episode=human-computer)、[三人门](http://127.0.0.1:5273/?episode=human-computer&focus=demo&t=18.8)、[跟随信使](http://127.0.0.1:5273/?episode=human-computer&focus=rider&t=37) 或 [整片旗阵](http://127.0.0.1:5273/?episode=human-computer&focus=whole&t=45) 开始。
+- 《人列计算机》从 [电影模式](http://127.0.0.1:5273/?episode=human-computer)、[三人门](http://127.0.0.1:5273/?episode=human-computer&focus=demo&t=18.8)、[跟随信使](http://127.0.0.1:5273/?episode=human-computer&focus=rider&t=37)、[芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56) 或 [整片旗阵](http://127.0.0.1:5273/?episode=human-computer&focus=whole&t=45) 开始。
 
 ## 自由探索
 
@@ -51,6 +51,7 @@ npm run dev -- --port 5273
 npm run render -- droplet
 npm run render -- human-computer
 npm run render -- human-computer --start 31 --end 43
+npm run render -- human-computer --start 56 --end 66 --fps 60
 npm run render -- droplet --start 16 --end 24 --width 1920 --height 1080 --fps 24
 ```
 
@@ -78,7 +79,8 @@ npm run render -- droplet --start 16 --end 24 --width 1920 --height 1080 --fps 2
 | 00:23 | 涟漪，低空越过接力传递的旗阵 |
 | 00:31 | 总线，跟随中央大道上的信使 |
 | 00:43 | 进位，回到人群上方看局部运算 |
-| 00:49 | 三千万，从一角拉升到整个方阵 |
+| 00:49 | 三千万，从阵中拉升到完整的正俯视 |
+| 00:56 | [芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56)，从六公里见方的旗阵推近到一名举旗的士兵 |
 | 01:06 | 观象台，回看平原尽头 |
 
 按六公里见方安排三千万个阵中位置，每列四十组三人门，共二十五万列并行做八位加法。近处有立体人物、阵旗、骑队与高台，远处对同一份运算数据做空间采样。旗阵演示加法，骑队表现信息运输，没有实现小说中整机的轨道预测。详见[人列计算机的时序、取景与素材说明](docs/human-computer.md)。

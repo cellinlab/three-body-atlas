@@ -1,7 +1,7 @@
 import type { PerspectiveCamera } from 'three'
 import { layer } from '../../core/samples'
 import { smooth } from '../../core/time'
-import { exampleX, exampleZ, tick } from './logic'
+import { cx, cz, exampleX, exampleZ, landing, response, signalTime, tick } from './logic'
 import { period, speed } from './courier-gait'
 
 // All film, exploration and offline cameras listen in the same world.
@@ -33,6 +33,9 @@ export async function compose(ctx: BaseAudioContext, camera: PerspectiveCamera) 
     load('breath', 13),
   ])
   const [score, wind, drum, banner, sleeves, relay, hooves, pack, breath] = tracks
+  const relayTime = signalTime(landing.col, landing.row)
+  const relayX = cx(landing.col),
+    relayZ = cz(landing.row)
   let running = false
   function mix(t: number, _intensity: number, playing: boolean, when = ctx.currentTime, rate = 1) {
     if (!playing) {
@@ -51,7 +54,10 @@ export async function compose(ctx: BaseAudioContext, camera: PerspectiveCamera) 
     else bus.gain.setValueAtTime(level, when)
     running = true
     const height = smooth(50, 840, y)
-    score.play(t, when, rate, 0.7)
+    const carry = distance(relayX, 1.65, relayZ)
+    const dt = t - relayTime
+    const read = (1 - smooth(4, 19, carry)) * (smooth(-1.3, -0.3, dt) - smooth(1.21, 1.72, dt))
+    score.play(t, when, rate, 0.7 - 0.18 * read)
     wind.play(
       t + 1.7,
       when,
@@ -93,7 +99,14 @@ export async function compose(ctx: BaseAudioContext, camera: PerspectiveCamera) 
       rate,
       (0.075 * (1 - height) + 0.31 * standard + 0.1 * inRanks) * (1 - 0.78 * hush)
     )
-    sleeves.play(t + 1, when, rate, 0.31 * (1 - smooth(4, 20, flag)), pan(exampleX, 1.6, exampleZ))
+    // The two groups are kilometres apart. Reuse the paired cloth takes
+    // at 6.00 / 6.87, matching the response delay at the final carry.
+    if (carry < 20 && dt > -1.4 && dt < 1.8) {
+      const speedup = 0.87 / response
+      sleeves.play(6 + dt * speedup, when, rate * speedup, 0.43 * read, pan(relayX, 1.6, relayZ))
+    } else {
+      sleeves.play(t + 1, when, rate, 0.31 * (1 - smooth(4, 20, flag)), pan(exampleX, 1.6, exampleZ))
+    }
     const active = smooth(9, 15, t) * (1 - smooth(56, 69, t))
     relay.play(t - 9, when, rate, inRanks * (0.08 + 0.31 * active))
     const riderZ = (38 - t) * speed

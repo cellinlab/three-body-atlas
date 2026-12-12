@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { director } from '../src/episodes/human-computer/camera.ts'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { director, subject } from '../src/episodes/human-computer/camera.ts'
 import { contacts, hoofPose, period, speed } from '../src/episodes/human-computer/courier-gait.ts'
 import * as logic from '../src/episodes/human-computer/logic.ts'
 
@@ -134,17 +135,66 @@ test('Landscape and portrait cameras move continuously between editorial cuts', 
       assert(pose.eye[1] > 0 && pose.fov > 0 && pose.fov < 180)
       if (cuts.has(t)) continue
       const before = director((frame - 1) / 24, aspect)
-      // The aerial pullback accelerates proportionally to distance from the subject.
+      // Only the overhead shot accelerates exponentially. At 24 fps the
+      // 7 s rise and 6.42 s descent have different bounds on travel per frame.
+      const limit = t >= 49 && t < 66 ? (t < 56 ? 0.037 : 0.071) : 0.02
       const distance = Math.hypot(...pose.eye.map((v, i) => v - pose.target[i]))
       assert(distance > 0.1)
       assert(Math.abs(pose.fov - before.fov) < 1)
       for (const key of ['eye', 'target']) {
         assert(
-          Math.hypot(...pose[key].map((v, i) => v - before[key][i])) < 0.75 + 0.02 * distance,
+          Math.hypot(...pose[key].map((v, i) => v - before[key][i])) < 0.75 + limit * distance,
           key + ' at ' + t
         )
       }
     }
+  }
+})
+
+test('The overhead view holds the entire square and follows a real carry down to eye level', () => {
+  const { col, row } = logic.landing
+  const id = logic.gateKey(row * logic.columns + col)
+  const start = logic.signalTime(col, row)
+  const data = logic.createLogic()
+  assert.equal(subject(start), id)
+  assert.equal(subject(65.95), id)
+  assert.match(logic.status(id, start - 0.01, data).detail, /待命/)
+  assert.match(logic.status(id, start + 0.5, data).detail, /入 1 0 → 等待/)
+  assert.match(logic.status(id, 64.9, data).detail, /214 \+ 137 = 351.*入 1 0 → 1/)
+
+  const face = new Vector3(logic.cx(col), 1.66, logic.cz(row) + logic.memberZ[2])
+  for (const aspect of [16 / 9, 1, 390 / 844]) {
+    assert.deepEqual(director(56, aspect), director(57.4, aspect))
+    const camera = new PerspectiveCamera(58, aspect, 0.04, 42000)
+    let previous
+    let height = Infinity
+    for (let f = 49 * 24; f < 66 * 24; f++) {
+      const t = f / 24
+      const pose = director(t, aspect)
+      camera.position.fromArray(pose.eye)
+      camera.fov = pose.fov
+      camera.lookAt(...pose.target)
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+      if (previous) assert(previous.angleTo(camera.quaternion) < 0.075, 'camera flipped at ' + t)
+      previous = camera.quaternion.clone()
+      if (t < 56) continue
+      if (t === 56) {
+        assert(camera.getWorldDirection(new Vector3()).y < -0.999999)
+        for (const x of [-3180, 3180])
+          for (const z of [-3180, 3180]) {
+            const p = new Vector3(x, 0, z).project(camera)
+            assert(Math.max(Math.abs(p.x), Math.abs(p.y)) < 0.91, 'perimeter cropped')
+          }
+      }
+      const p = face.clone().project(camera)
+      assert(Math.max(Math.abs(p.x), Math.abs(p.y)) < 0.6 && p.z < 1 && p.z > -1)
+      assert(pose.eye[1] <= height + 0.0001)
+      height = pose.eye[1]
+      // The row in front holds a white flag just over two metres to the north.
+      if (height < 2.8) assert(pose.eye[2] > face.z - 2.28, 'lens hit the preceding flag')
+    }
+    assert(camera.position.distanceTo(face) < 1.75)
   }
 })
 

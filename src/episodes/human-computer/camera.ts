@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { smooth } from '../../core/time.ts'
 import type { Pose } from '../../core/free'
 import { courierPosition } from './couriers.ts'
-import { cx, cz, columns, exampleX, exampleZ, gateIndex } from './logic.ts'
+import { cx, cz, columns, exampleX, exampleZ, gateIndex, gateKey, landing } from './logic.ts'
 type XYZ = [number, number, number]
 const v = (...a: XYZ) => new Vector3(...a)
 const at = (target: Vector3, eye: Vector3, fov: number): Pose => ({
@@ -77,7 +77,54 @@ export function closest(pose: Pose) {
       : pose.fov
   )
 }
+// Frame the last carry of 214 + 137. Both film and exploration resolve this
+// address in the same array, including all the way down to the flag change.
+export const landingKey = gateKey(landing.row * columns + landing.col)
+
+// Integrate a trapezoidal speed curve in log distance. This limits the
+// per-frame ratio through three orders of magnitude without a hard brake.
+function travel(u: number, ramp: number) {
+  const s = Math.max(0, Math.min(1, u))
+  const tail = Math.min(s, 1 - s)
+  const d = (tail < ramp ? (tail * tail) / (2 * ramp) : tail - ramp * 0.5) / (1 - ramp)
+  return s <= 0.5 ? d : 1 - d
+}
+
+function overhead(t: number, aspect: number) {
+  // A tiny horizontal baseline keeps lookAt's east axis defined at the pole.
+  const fit = Math.max(1, 1 / aspect)
+  const altitude = 6530 * fit
+  if (t < 56) {
+    const u = travel((t - 49) / 7, 0.17)
+    const h = 45 * wide(aspect) * Math.pow(altitude / (45 * wide(aspect)), u)
+    const c = v(-230 * (1 - u), 0, -200 * (1 - u))
+    const tilt = 0.68 * (1 - u) ** 2 + 0.00001
+    return at(c, c.clone().add(v(0.43 * h * (1 - u) ** 3, h, -tilt * h)), 62 - 4 * u)
+  }
+  const u = travel((t - 57.4) / 6.42, 0.19)
+  const settle = smooth(64.46, 65.98, t)
+  const arrive = smooth(0.58, 1, u)
+  const range = 3.22 * wide(aspect)
+  const portrait = smooth(1, 2, wide(aspect))
+  const finish = 1.16 + portrait * 0.52
+  const distance = altitude * Math.pow(range / altitude, u) * Math.pow(finish / range, settle)
+  // A tall frame starts farther back. Stay above the preceding row of
+  // raised flags until the lens has crossed their tips, then level out.
+  const level = smooth(64.46 + 0.66 * portrait, 65.98, t)
+  const tilt = 0.00001 + 0.86 * arrive + 0.52 * level
+  const yaw = 0.21 * arrive - 0.33 * settle
+  // Reduce the off-axis distance in screen space while closing in.
+  const lock = 1 - ((1 - u) ** 2 * distance) / altitude
+  const target = v(
+    cx(landing.col) * lock,
+    1.75 * arrive - 0.025 * settle,
+    cz(landing.row) * lock + 0.08 * arrive + 0.27 * settle
+  )
+  const direction = v(Math.sin(tilt) * Math.sin(yaw), Math.cos(tilt), -Math.sin(tilt) * Math.cos(yaw))
+  return at(target, target.clone().addScaledVector(direction, distance), 58 - 12 * arrive - 4 * settle)
+}
 export function subject(t: number) {
+  if (t >= 62.8 && t < 66) return landingKey
   return t < 8
     ? 'tower'
     : t < 11
@@ -161,17 +208,7 @@ export function director(t: number, aspect: number): Pose {
     const x = 51.6 + 4.32 * u
     return shot([x, 1.44, 43.3], [x - 3.15, 5.42 - 1.4 * u, 38.7], 42, 0.32)
   }
-  if (t < 66) {
-    const u = (t - 49) / 17
-    const h = 45 * Math.pow(149, u < 0.8 ? u / 0.9 : 1 - (1 - u) ** 2 / 0.36)
-    const spin = 0.52 * (1 - u)
-    return shot(
-      [-230 * (1 - u), 0, -200 * (1 - u)],
-      [-230 * (1 - u) + h * spin, h, -200 * (1 - u) + h * (0.66 - 0.45 * u)],
-      62,
-      0.91
-    )
-  }
+  if (t < 66) return overhead(t, aspect)
   const u = smooth(66, 72, t)
   return shot([-15, 10 + 6 * u, -70], [0, 15.26 + 3.8 * u, -1.05 - 8.4 * u], 56, 0)
 }

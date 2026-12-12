@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { roads } from './roads'
 import { randomSource } from '../../core/time.ts'
 import { columns, rows } from './logic.ts'
 
@@ -74,6 +75,7 @@ function paradeGround(loess: T.Texture, bits: Uint8Array) {
        return 1.-smoothstep(edge-aa,edge+aa,abs(x));
      }
    ` +
+      roads +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -110,7 +112,7 @@ function paradeGround(loess: T.Texture, bits: Uint8Array) {
     float progress=elapsed-9.-length(vec3(first.x*sign(flagPoint.x)+4.4,13.4,first.y+5.748))/340.-floor(gate.y)*1.19;
     float standby=mod(floor(address.x/25.)+floor(blocks.y),2.);
     float flag=mix(standby,value,smoothstep(.08,.91,progress));
-    float wide=smoothstep(62.,168.,d);
+    float wide=smoothstep(96.,184.,d);
     float close=1.-smoothstep(95.,262.,d);
     float pulse=exp(-abs(progress)*1.37);
     float wave=.61+.28*valley.r+.15*stain.r;
@@ -156,7 +158,7 @@ function paradeGround(loess: T.Texture, bits: Uint8Array) {
     dirt*=1.-.45*trench*inside*grid;
     dirt*=.64+.64*texture2D(map,p*.000118+.33).r;
     dirt*=1.-.45*rect(abs(abs(p.x)-16.5),.35,1.6)*rect(p.y,18.,2.);
-    diffuseColor.rgb*=dirt;
+    diffuseColor.rgb*=plains(dirt,p,map,flag,pulse,valley.r);
    `
       )
   }
@@ -277,9 +279,10 @@ export function landscape(dawn: T.Texture, loess: T.Texture, bits: Uint8Array, s
     uniforms.elapsed.value = dust.time.value = t
     flock.update(t)
     dust.mesh.visible = eye.y < 70
-    const size = Math.max(18, Math.min(94, eye.distanceTo(target) * 1.45))
+    const distance = eye.distanceTo(target)
+    const size = Math.max(18, Math.min(94, distance * 1.45))
     const center = sun.target.position.copy(target)
-    if (eye.distanceTo(target) > 90) center.lerp(eye, 0.57)
+    center.lerp(eye, 0.57 * T.MathUtils.smoothstep(distance, 70, 110))
     center.y = Math.max(0, Math.min(20, center.y))
     sun.position.copy(center).addScaledVector(sunDirection, 190)
     sun.shadow.intensity = 0.94 * (1 - T.MathUtils.smoothstep(eye.y, 140, 265))

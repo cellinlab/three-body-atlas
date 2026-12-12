@@ -9,6 +9,8 @@ export const ops = ['异或', '与', '异或', '与', '或']
 export const tick = 1.19,
   response = 0.65,
   raise = 0.4
+// The final OR gate on the lane observed in the overhead shot.
+export const landing = { col: 2065, row: 3399 }
 export const exampleX = -6,
   exampleZ = -32
 export const cx = (col: number) =>
