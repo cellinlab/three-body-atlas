@@ -5,6 +5,9 @@ import type { Clip } from './clip'
 import type { Episode } from './types'
 
 const endpoint = '/__atlas/render'
+// The encoder is provided by the local Vite server and accepts loopback requests only.
+export const previewOnly =
+  import.meta.env.MODE === 'pages' || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const fps = 24
 const unavailable = '此页面没有本地导出服务。请在项目目录运行 npm run dev，打开本机地址后重试。'
 
@@ -39,8 +42,8 @@ export function createExportPanel(
   form.noValidate = true
   form.innerHTML = `
     <fieldset>
-      <div class="clip-line"><b>导出范围</b><button class="from-here" type="button">从当前帧开始</button><output></output></div>
-      <div class="clip-choices" role="radiogroup" aria-label="导出范围">
+      <div class="clip-line"><b>片段范围</b><button class="from-here" type="button">从当前帧开始</button><output></output></div>
+      <div class="clip-choices" role="radiogroup" aria-label="片段范围">
         <label><input type="radio" name="range" value="full">整片</label>
         <label><input type="radio" name="range" value="chapter" checked>章节</label>
         <label><input type="radio" name="range" value="custom">自定义</label>
@@ -60,11 +63,12 @@ export function createExportPanel(
         <label><input type="radio" name="camera" value="push">推近</label>
       </div>
       <p class="clip-explain"></p>
+      ${previewOnly ? '' : `
       <div class="clip-line"><b>分辨率</b><span>MP4 · 24 fps · 含声音</span></div>
       <div class="clip-choices" role="radiogroup" aria-label="分辨率">
         <label><input type="radio" name="height" value="720">720p</label>
         <label><input type="radio" name="height" value="1080" checked>1080p</label>
-      </div>
+      </div>`}
     </fieldset>
     <div class="clip-result" role="status" hidden>
       <div class="clip-line"><b>最近导出</b><a download>下载 MP4 ↓</a></div>
@@ -91,6 +95,7 @@ export function createExportPanel(
   const selection = el('.clip-timeline i')
   const note = el('.clip-note')
   const submit = el<HTMLButtonElement>('button[type=submit]')
+  submit.hidden = previewOnly
   const cancel = el<HTMLButtonElement>('.cancel')
   const watch = el<HTMLButtonElement>('.watch')
   const here = el<HTMLButtonElement>('.from-here')
@@ -125,7 +130,7 @@ export function createExportPanel(
   })
 
   function message(text = '', error = false) {
-    note.textContent = text
+    note.textContent = text || (previewOnly ? '导出 MP4 请在本机运行项目。' : '')
     note.classList.toggle('invalid', error)
   }
 
@@ -191,7 +196,7 @@ export function createExportPanel(
 
   form.onsubmit = async (event) => {
     event.preventDefault()
-    if (fields.disabled || submit.disabled) return
+    if (previewOnly || fields.disabled || submit.disabled) return
     failure = ''
     const [from, to] = interval()
     const height = Number(el<HTMLInputElement>('[name=height]:checked').value)

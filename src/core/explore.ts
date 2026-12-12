@@ -248,7 +248,7 @@ export function createExplorer(world: Inspection, host: Host) {
     save.className = 'save'
     const hint = document.createElement('p')
     hint.textContent =
-      '保留时间、角度与距离。回到机位后，可从右上角预览并导出视频。机位仅保存在当前浏览器。'
+      '保留时间、角度与距离。回到机位后，可从右上角预览片段。机位仅保存在当前浏览器。'
     panel.replaceChildren(hint, save)
     save.onclick = () => {
       views.unshift({ t: host.time(), id: active, pose: nav.pose() })

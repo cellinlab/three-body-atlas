@@ -4,7 +4,7 @@ import { catalog } from './episodes/catalog'
 import './controls.css'
 import { clipPose, type Clip } from './core/clip'
 import { createExplorer } from './core/explore'
-import { createExportPanel } from './core/export-panel'
+import { createExportPanel, previewOnly } from './core/export-panel'
 import { Score } from './core/score'
 import { chapterAt, clamp, clock, two } from './core/time'
 
@@ -113,8 +113,16 @@ async function run() {
     toast,
     screen
   )
-  btn('export').onclick = () => {
-    openPanel('导出视频')
+  const clipButton = btn('export')
+  if (previewOnly) {
+    clipButton.title = '预览片段'
+    clipButton.setAttribute('aria-label', clipButton.title)
+    clipButton.querySelector('path')!.setAttribute('d', 'M5 3l13 8-13 8Z')
+    clipButton.querySelector('span')!.textContent = '预览'
+    btn('preview-back').firstChild!.textContent = '← 返回片段　'
+  }
+  clipButton.onclick = () => {
+    openPanel(previewOnly ? '预览片段' : '导出视频')
     dialog.classList.add('exporting')
     exporting(panel)
   }

@@ -230,6 +230,7 @@ dialog.exporting {
 }
 #panel .clip .watch {
   width: 56%;
+  flex-grow: 1;
 }
 #panel .clip .from-here {
   border: 0;
