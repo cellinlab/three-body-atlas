@@ -5,6 +5,18 @@ export type View = { pose?: Pose; focus?: string }
 export type Landmark = { id: string; name: string }
 export type Inspection = {
   points: Landmark[]
+  entry?: Landmark
+  tips?: string
+  help?: string
+  markers?: (id: string, t: number) => { x: number; y: number; label: string }[]
+  readout?: (
+    id: string,
+    t: number
+  ) => {
+    title: string
+    detail: string
+    choices: { name: string; time: number; from?: number; target?: string; active: boolean }[]
+  } | null
   count?: number
   subject: (t: number) => string
   recall?: (id: string, t: number) => number

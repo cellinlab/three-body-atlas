@@ -15,7 +15,7 @@ interface Hooks {
 }
 
 const minRadius = 0.002,
-  maxRadius = 3600
+  maxRadius = 28000
 const radius = (r: number) => MathUtils.clamp(r, minRadius, maxRadius)
 const up = new Vector3(0, 1, 0)
 function read(pose: Pose) {

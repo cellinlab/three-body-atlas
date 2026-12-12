@@ -122,7 +122,122 @@ try {
     )
     assert.deepEqual(over, [], width + 'px')
   }
+  await page.setViewportSize({ width: 1360, height: 800 })
+  await click('#episodes')
+  await click('#panel button:nth-child(2)')
+  await page.waitForURL('**/?episode=human-computer')
+  await field('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await field('#name').textContent(), '人列计算机')
+  await jump(18.65)
+  const closeup = await frame()
+  await click('#explore')
+  assert.equal(await frame(), closeup)
+  assert.match(await field('#inspection').innerText(), /出 1/)
+  await click('#movie')
+  await jump(0)
+  await click('#visit')
+  await settle()
+  assert.match(await field('#inspection').innerText(), /出 0/)
+  for (const name of ['00', '01', '11', '10']) {
+    await field('#inspection').getByRole('button', { name, exact: true }).click()
+    await settle()
+    assert.equal(await field('#inspection [aria-pressed=true]').innerText(), name)
+    assert.match(await field('#inspection').innerText(), name === '11' ? /出 1/ : /出 0/)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await click('#inspection button:nth-of-type(3)')
+  await field('#play[aria-pressed=true]').waitFor()
+  await field('#play[aria-pressed=false]').waitFor()
+  assert.match(await field('#inspection').innerText(), /出 1/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [625, 384],
+    [740, 384],
+    [844, 390],
+    [1360, 800],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await click('#reset')
+    await settle()
+    const boxes = await page.evaluate(() =>
+      ['#inspection', '#destinations', '#tools'].map((selector) => {
+        const { left, top, right, bottom } = document.querySelector(selector).getBoundingClientRect()
+        return { left, top, right, bottom }
+      })
+    )
+    for (const [i, a] of boxes.entries()) {
+      assert(
+        a.left >= 0 && a.right <= width && a.top >= 0 && a.bottom <= height,
+        'off screen at ' + width
+      )
+      for (const b of boxes.slice(i + 1))
+        assert(
+          a.right <= b.left || b.right <= a.left || a.top >= b.bottom || b.top >= a.bottom,
+          'overlap at ' + width
+        )
+    }
+  }
+  await click('#destinations [data-id="whole"]')
+  const whole = await frame()
+  await click('#destinations [data-id="field"]')
+  assert.notEqual(await frame(), whole)
+  await page.mouse.click(680, 400)
+  await field('#inspection').waitFor()
+  assert.match(await field('#inspection b').innerText(), /第 [1-8] 位/)
+  await click('#inspection button:first-of-type')
+  await settle()
+  assert.match(await field('#inspection').innerText(), /入 [01] [01] → [01]/)
+  assert.equal(await field('#markers span').count(), 3)
+  const picked = await field('#inspection').getAttribute('data-id')
+  const who = await field('#markers span').first().boundingBox()
+  await page.mouse.click(who.x + who.width / 2, who.y + who.height + 90)
+  await settle()
+  assert.equal(await field('#inspection').getAttribute('data-id'), picked)
+  await click('#inspection button:nth-of-type(2)')
+  await settle()
+  assert.notEqual(await field('#inspection').getAttribute('data-id'), picked)
+  await click('#inspection button:nth-of-type(3)')
+  await settle()
+  const values = (await field('#inspection span').innerText()).match(/^(\d+) \+ (\d+) = (\d+)/)
+  assert(values && Number(values[1]) + Number(values[2]) === Number(values[3]))
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [625, 384],
+    [740, 384],
+    [844, 390],
+    [1360, 800],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await settle()
+    for (const id of ['#inspection', '#destinations', '#tools']) {
+      const box = await field(id).boundingBox()
+      assert(
+        box.x >= 0 && box.x + box.width <= width,
+        'gate controls ' + id + ' off screen at ' + width
+      )
+    }
+  }
+  await click('#destinations [data-id="rider"]')
+  await jump(31)
+  const crossing = await frame()
+  await jump(38)
+  assert.notEqual(await frame(), crossing)
+  await jump(31)
+  assert.equal(await frame(), crossing, 'absolute time restores the same rider and background')
+  await click('#export')
+  await click('.from-here')
+  await click('.watch')
+  await settle()
+  assert(!(await field('#instruments').isVisible()))
+  await click('#preview-back')
+  await click('#close')
   assert.deepEqual(faults, [])
+  console.log(
+    'Passed second-episode navigation, flag controls, responsive layout, individual picking, a moving camera and export preview.'
+  )
   console.log(
     'Passed camera takeover, 15.36s zoom, reflection picking, navigation, saved views, export preview and responsive layout in Chrome.'
   )

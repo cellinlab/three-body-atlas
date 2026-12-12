@@ -7,6 +7,7 @@ type Host = {
   time: () => number
   pause: () => void
   jump: (t: number) => void
+  cue: (start: number, end: number) => void
   dirty: () => void
   wake: () => void
   toast: (s: string) => void
@@ -24,7 +25,59 @@ export function createExplorer(world: Inspection, host: Host) {
   const shipIndex = (id: string) => Number(id.split(':')[1])
   const single = world.points.find((p) => ship(p.id))
   const count = world.count ?? 0
-  const tips = el('tips').textContent
+  const tips = world.tips ?? el('tips').textContent
+  const info = document.createElement('div')
+  info.id = 'inspection'
+  const markers = document.createElement('div')
+  markers.id = 'markers'
+  stage.append(markers)
+  function placeMarkers() {
+    const entries = free && active ? world.markers?.(active, host.time()) ?? [] : []
+    if (entries.length !== markers.children.length)
+      markers.replaceChildren(...entries.map(() => document.createElement('span')))
+    for (const [i, p] of entries.entries()) {
+      const item = markers.children[i] as HTMLElement
+      item.style.left = p.x * 100 + '%'
+      item.style.top = p.y * 100 + '%'
+      item.textContent = p.label
+    }
+  }
+  info.hidden = true
+  el('instruments').append(info)
+  const entry = world.entry ?? single
+  if (world.entry) el('visit').firstChild!.textContent = world.entry.name + ' '
+  function readout() {
+    const data = free ? world.readout?.(active, host.time()) : null
+    info.hidden = !data
+    if (!data) return
+    if (info.dataset.id !== active) {
+      info.dataset.id = active
+      const title = document.createElement('b'),
+        text = document.createElement('span')
+      title.textContent = data.title
+      info.replaceChildren(title, text)
+      for (const option of data.choices) {
+        const b = document.createElement('button')
+        b.textContent = option.name
+        b.onclick = () => {
+          host.pause()
+          if (option.target) go(option.target)
+          if (
+            option.from !== undefined &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
+            host.cue(option.from, option.time)
+          else host.jump(option.time)
+          readout()
+        }
+        info.append(b)
+      }
+    }
+    info.children[1].textContent = data.detail
+    data.choices.forEach((item, i) =>
+      info.children[2 + i].setAttribute('aria-pressed', String(item.active))
+    )
+  }
   let free = false,
     active = '',
     lastShip = single?.id ?? '',
@@ -51,14 +104,15 @@ export function createExplorer(world: Inspection, host: Host) {
     enabled: () => !dialog.open,
   })
   el('modes').hidden = false
-  el('visit').hidden = !single
+  el('visit').hidden = !entry
   function sync() {
     host.wake()
     host.dirty()
     stage.classList.toggle('free', free)
     el('explore').setAttribute('aria-pressed', String(free))
     el('movie').setAttribute('aria-pressed', String(!free))
-    el('visit').hidden = free || !single
+    el('visit').hidden = free || !entry
+    readout()
     el('instruments').hidden = !free
     el('ship').hidden = el('details').hidden = !ship(active)
     el('target').textContent = world.label(active)
@@ -122,7 +176,7 @@ export function createExplorer(world: Inspection, host: Host) {
   el('movie').onclick = () => {
     if (free) movie()
   }
-  el('visit').onclick = () => go(lastShip)
+  el('visit').onclick = () => go(world.entry?.id ?? lastShip)
   el('plus').onclick = () => nav.zoom(0.7)
   el('minus').onclick = () => nav.zoom(1 / 0.7)
   el('reset').onclick = reset
@@ -232,6 +286,7 @@ export function createExplorer(world: Inspection, host: Host) {
     if (!free) return
     const t = host.time()
     if (at !== t && active) {
+      readout()
       const prev = world.position(active, at),
         next = world.position(active, t)
       if (prev && next) nav.shift(next.sub(prev))
@@ -247,7 +302,12 @@ export function createExplorer(world: Inspection, host: Host) {
     const id = query.get('focus')
     const number = Number(query.get('ship'))
     if (number >= 1 && number <= count && Number.isInteger(number)) go('ship:' + (number - 1), true)
-    else if (id && world.points.some((p) => p.id === id)) go(id, true)
+    else if (
+      id &&
+      (world.points.some((p) => p.id === id) ||
+        (world.readout?.(id, host.time()) && world.position(id, host.time())))
+    )
+      go(id, true)
     else if (query.get('mode') === 'explore') take()
   }
   return {
@@ -257,6 +317,11 @@ export function createExplorer(world: Inspection, host: Host) {
     update,
     toggle: () => (free ? movie() : take()),
     view: (): View => (free ? { pose: world.closest(nav.pose(), host.time()), focus: active } : {}),
-    dispose: nav.dispose,
+    placeMarkers,
+    dispose() {
+      nav.dispose()
+      info.remove()
+      markers.remove()
+    },
   }
 }

@@ -40,7 +40,58 @@ export const catalog: Episode[] = [
       load: async () => (await import('./droplet/index')).createExhibit(),
     },
   },
-  { id: 'human-computer', name: '人列计算机', english: 'Human Computer', book: '三体' },
+  {
+    id: 'human-computer',
+    name: '人列计算机',
+    english: 'Human Computer',
+    book: '三体',
+    film: {
+      duration: 72,
+      chapters: [
+        {
+          start: 0,
+          title: '秦一号',
+          text: '日出时，六公里见方的平原上，三千万人站在各自的位置。旗阵沿中央大道向两侧展开。',
+        },
+        {
+          start: 8,
+          title: '第一声鼓',
+          text: '鼓声从高台传向远处。相隔一公里的两排人，听见这声鼓的时间相差约三秒。',
+        },
+        {
+          start: 11,
+          title: '三人一门',
+          text: '白旗代表 0，黑旗代表 1。两人输入，第三人先看清两面旗，再举旗。只有两面输入都是黑旗，与门才输出黑旗。',
+        },
+        {
+          start: 23,
+          title: '涟漪',
+          text: '一组的输出交给下一组。这里的每列有四十组门，逐位完成八位加法。',
+        },
+        {
+          start: 31,
+          title: '总线',
+          text: '信使沿中央通道疾驰，与另一队擦身而过。马蹄落在黄土上，扬起的尘土顺风散开。',
+        },
+        {
+          start: 43,
+          title: '进位',
+          text: '把上一位的进位和两面输入旗合到一起，才算得出这一位的和。切入探索，点选阵中的三人组，可以核对每一步。',
+        },
+        {
+          start: 49,
+          title: '三千万',
+          text: '拉高到数公里，单个人逐渐从视野中消失，旗色留下了计算的纹路。',
+        },
+        {
+          start: 66,
+          title: '观象台',
+          text: '从浑仪和大鼓之间望向平原。远端的最后几组人，正在完成自己的运算。',
+        },
+      ],
+      load: async () => (await import('./human-computer/index')).createExhibit(),
+    },
+  },
   { id: 'syzygy', name: '三日连珠', english: 'Syzygy', book: '三体' },
   { id: 'universe-647', name: '647 号小宇宙', english: 'Universe 647', book: '死神永生' },
   { id: 'fourth-dimension', name: '四维碎块', english: 'The Ring', book: '死神永生' },

@@ -348,3 +348,203 @@ main.rolling #visit {
     padding: 0 0.7em;
   }
 }
+[data-episode='human-computer'] #english {
+  font-size: 0.24em;
+  letter-spacing: 0.55em;
+}
+[data-episode='human-computer'] #name {
+  font-size: 0.89em;
+}
+[data-episode='human-computer'] .glass,
+#inspection {
+  background: linear-gradient(120deg, #37281fac, #140e0bd9);
+  border-color: #ffe5be54;
+}
+[data-episode='human-computer'] .glass button[aria-pressed='true'],
+[data-episode='human-computer'] .glass button[aria-current='true'],
+#inspection button[aria-pressed='true'] {
+  background: #fff2da;
+  color: #251505;
+}
+#inspection {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  border: 1px solid #fff4;
+  padding: 5px 8px 5px 16px;
+  color: #fff8e5;
+  font: 13px system-ui;
+  backdrop-filter: blur(16px);
+  white-space: nowrap;
+}
+#inspection b {
+  color: #ffd7a0;
+  font-weight: 500;
+}
+#inspection span {
+  padding: 0 14px;
+}
+#inspection button {
+  font: 13px monospace;
+  min-height: 32px;
+  border-radius: 15px;
+  padding: 0 8px;
+}
+@media (max-width: 820px) {
+  [data-episode='human-computer'] #english {
+    display: none;
+  }
+  [data-episode='human-computer'] #name {
+    font-size: 0.74em;
+  }
+  [data-episode='human-computer'] #destinations button {
+    padding: 0 0.74em;
+  }
+  #inspection {
+    top: -108px;
+    padding: 3px 4px 3px 10px;
+    font-size: 12px;
+  }
+  #inspection span {
+    padding: 0 7px;
+  }
+  #inspection button {
+    min-width: 25px;
+    padding: 0 5px;
+  }
+}
+@media (max-height: 540px) and (min-width: 625px) {
+  #inspection {
+    top: -48px;
+  }
+}
+#markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  color: #ffedcb;
+  font: 500 12px/1.5 system-ui;
+}
+#markers span {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #20160bdd;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #f6d59c63;
+}
+#markers span:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 10px;
+  background: #ffdfa2aa;
+}
+main.idle #markers,
+main.previewing #markers {
+  display: none;
+}
+@media (max-width: 360px) {
+  #inspection {
+    font-size: 11px;
+    padding-left: 6px;
+  }
+  #inspection span {
+    padding: 0 4px;
+  }
+  #inspection button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) and (min-width: 625px) {
+  [data-episode='human-computer'] #instruments {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  [data-episode='human-computer'] #subject {
+    display: none;
+  }
+  [data-episode='human-computer'] #inspection {
+    position: static;
+    transform: none;
+    order: -1;
+    font-size: 11px;
+    padding: 1px 4px 1px 8px;
+  }
+  [data-episode='human-computer'] #inspection span {
+    padding: 0 6px;
+  }
+  [data-episode='human-computer'] #inspection button {
+    padding: 0 5px;
+    min-height: 29px;
+  }
+  [data-episode='human-computer'] #destinations button {
+    padding: 0 0.65em;
+  }
+}
+@media (max-height: 540px) and (min-width: 625px) and (max-width: 710px) {
+  [data-episode='human-computer'] #instruments {
+    gap: 4px;
+    left: 4px;
+    right: 4px;
+  }
+  [data-episode='human-computer'] #inspection {
+    font-size: 10.5px;
+    padding-left: 4px;
+  }
+  [data-episode='human-computer'] #inspection span {
+    padding: 0 4px;
+  }
+  [data-episode='human-computer'] #inspection button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  [data-episode='human-computer'] #destinations button {
+    padding: 0 0.44em;
+  }
+}
+@media (max-width: 480px), (max-height: 540px) and (min-width: 625px) {
+  [data-episode='human-computer'] #inspection[data-id^='gate:'] {
+    display: grid;
+    grid-template-areas: 'title replay next sum' 'value replay next sum';
+    column-gap: 3px;
+    text-align: center;
+    padding: 3px 6px 3px 10px;
+    line-height: 1.4;
+    font-size: 11px;
+  }
+  #inspection[data-id^='gate:'] b,
+  #inspection[data-id^='gate:'] span {
+    padding: 0;
+  }
+  #inspection[data-id^='gate:'] b {
+    grid-area: title;
+  }
+  #inspection[data-id^='gate:'] span {
+    grid-area: value;
+  }
+  #inspection[data-id^='gate:'] button:nth-of-type(1) {
+    grid-area: replay;
+  }
+  #inspection[data-id^='gate:'] button:nth-of-type(2) {
+    grid-area: next;
+  }
+  #inspection[data-id^='gate:'] button:nth-of-type(3) {
+    grid-area: sum;
+  }
+  #inspection[data-id^='gate:'] button {
+    font: 11px system-ui;
+    min-width: 26px;
+    padding: 0 3px;
+  }
+}

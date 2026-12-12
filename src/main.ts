@@ -40,6 +40,8 @@ function toast(text: string) {
   timer = window.setTimeout(() => (note.hidden = true), 1900)
 }
 async function run() {
+  stage.dataset.episode = episode.id
+  loading.lastChild!.textContent = ' 载入' + episode.name
   document.title = episode.name + ' · 三体图集'
   get('name').textContent = episode.name
   get('english').textContent = episode.english
@@ -55,6 +57,7 @@ async function run() {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const exhibit = await film.load()
   const sound = new Score(exhibit.compose)
+  if (exhibit.explore?.tips) canvas.setAttribute('aria-label', exhibit.explore.tips)
   let width = 1,
     height = 1,
     dirty = true,
@@ -62,6 +65,7 @@ async function run() {
     playing = false,
     rate = 1,
     audio = false
+  let stopAt = duration
   let last = performance.now(),
     idleAt = 0
   const explorer = exhibit.explore
@@ -70,6 +74,11 @@ async function run() {
         time: () => t,
         pause: () => play(false),
         jump,
+        cue(start, end) {
+          jump(start)
+          play(true)
+          stopAt = end
+        },
         wake,
         toast,
         openPanel,
@@ -141,6 +150,7 @@ async function run() {
   stage.addEventListener('wheel', wake, { passive: true })
   stage.addEventListener('focusin', wake)
   function jump(to: number, restore = false) {
+    stopAt = duration
     t = clamp(to, 0, duration)
     if (restore) explorer?.movie()
     dirty = true
@@ -148,6 +158,7 @@ async function run() {
   }
   function play(on: boolean) {
     if (on && t >= duration) jump(0)
+    stopAt = duration
     playing = on
     pressed('play', on, on ? '暂停' : '播放', '空格')
     last = performance.now()
@@ -262,6 +273,7 @@ async function run() {
     const help = document.createElement('p')
     help.className = 'help'
     help.innerHTML =
+      exhibit.explore?.help ??
       '点舰船或倒影聚焦，再点舰体查看局部<br>拖动旋转 · 滚轮或双指缩放 · 双击空白复位<br>右键平移 · WASD 飞行 · Q / E 升降 · Shift 加速<br>R 复位 · C 切换模式 · 点舰号可直接选船<br>空格 播放或暂停 · ← → 跳转 5 秒 · H 隐藏界面<br><br>灵感来自刘慈欣《三体》三部曲。独立创作的交互演绎，画面中的距离与时间经过压缩。'
     panel.append(help)
   }
@@ -317,8 +329,8 @@ async function run() {
       screen(null)
     }
     if (playing && !document.hidden) {
-      t = Math.min(duration, t + delta * rate)
-      if (t >= duration) play(false)
+      t = Math.min(stopAt, t + delta * rate)
+      if (t >= stopAt) play(false)
       if (
         !stage.classList.contains('free') &&
         now > idleAt &&
@@ -333,6 +345,7 @@ async function run() {
       stage.classList.toggle('seeking', t > 0 && t < duration)
       intensity = exhibit.frame(t, width / height, explorer?.view() ?? {}, canvas.height, renderer)
       renderer.render(exhibit.scene, exhibit.camera)
+      explorer?.placeMarkers()
       seek.value = String(t)
       get('now').textContent = clock(t)
       scrub.style.setProperty('--progress', (t / duration) * 100 + '%')
