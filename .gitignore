@@ -6,3 +6,5 @@ dist/
 *.local
 *.log
 exports/
+
+__pycache__/

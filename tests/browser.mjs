@@ -1,5 +1,6 @@
 // Exercise real WebGL and pointer events, without writing any movies.
 import assert from 'node:assert/strict'
+import { testSound } from './sound.mjs'
 import { createHash } from 'node:crypto'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -234,6 +235,7 @@ try {
   assert(!(await field('#instruments').isVisible()))
   await click('#preview-back')
   await click('#close')
+  await testSound(page)
   assert.deepEqual(faults, [])
   console.log(
     'Passed second-episode navigation, flag controls, responsive layout, individual picking, a moving camera and export preview.'

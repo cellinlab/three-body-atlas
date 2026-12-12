@@ -352,7 +352,7 @@ async function run() {
       seek.setAttribute('aria-valuetext', clock(t) + ' ' + chapters[chapterAt(chapters, t)].title)
       dirty = false
     }
-    if (audio) sound.update(t, intensity, playing)
+    if (audio) sound.update(t, intensity, playing, rate)
   }
   draw(last)
   explorer?.start(query)

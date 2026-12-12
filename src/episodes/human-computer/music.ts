@@ -1,85 +1,110 @@
-import { randomSource, smooth } from '../../core/time.ts'
+import type { PerspectiveCamera } from 'three'
+import { layer } from '../../core/samples'
+import { smooth } from '../../core/time'
+import { exampleX, exampleZ, tick } from './logic'
+import { period, speed } from './courier-gait'
 
-import { leadPhase, contacts, phase, period } from './courier-gait.ts'
-
-// A small bank of detuned string partials, bronze resonances, wind and an
-// asymmetric drum pulse. Absolute time also drives the offline clip mixer.
-export function compose(ctx: BaseAudioContext) {
+// All film, exploration and offline cameras listen in the same world.
+// Distances are in metres. The score and mountain air stay in stereo.
+export async function compose(ctx: BaseAudioContext, camera: PerspectiveCamera) {
   const master = ctx.createGain(),
     bus = ctx.createGain()
   master.gain.value = 0
-  bus.connect(master).connect(ctx.destination)
-  const rng = randomSource(151)
-  function tone(hz: number, pan: number, partials: number[]) {
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain(),
-      side = ctx.createStereoPanner()
-    gain.gain.value = 0
-    osc.frequency.value = hz
-    osc.setPeriodicWave(
-      ctx.createPeriodicWave(new Float32Array(partials.length), new Float32Array(partials))
+  // Leave headroom for the exporter's 3 dB lift, including custom cameras
+  // directly beside the drum. Only the loudest transients meet the knee.
+  const safety = ctx.createWaveShaper()
+  safety.curve = Float32Array.from({ length: 4097 }, (_, i) => {
+    const x = i / 2048 - 1,
+      k = Math.abs(x) - 0.5
+    return k <= 0 ? x : Math.sign(x) * (0.5 + 0.19 * Math.tanh(k / 0.19))
+  })
+  bus.connect(safety).connect(master).connect(ctx.destination)
+  const load = (name: string, cycle = 0) =>
+    layer(ctx, bus, import.meta.env.BASE_URL + 'audio/qin/' + name + '.mp3', cycle)
+  const tracks = await Promise.all([
+    load('score'),
+    load('wind', 20),
+    load('drum', 8),
+    load('banner', 12),
+    load('sleeves', 12),
+    load('relay', tick * 8),
+    load('hooves', period * 16),
+    load('pass'),
+    load('breath', 13),
+  ])
+  const [score, wind, drum, banner, sleeves, relay, hooves, pack, breath] = tracks
+  let running = false
+  function mix(t: number, _intensity: number, playing: boolean, when = ctx.currentTime, rate = 1) {
+    if (!playing) {
+      if (running) for (const track of tracks) track.stop(when)
+      running = false
+      return
+    }
+    const { x, y, z } = camera.position
+    const right = camera.matrixWorld.elements
+    const distance = (a: number, b: number, c: number) => Math.hypot(a - x, b - y, c - z)
+    const pan = (a: number, b: number, c: number) =>
+      (0.66 * ((a - x) * right[0] + (b - y) * right[1] + (c - z) * right[2])) /
+      Math.max(1, distance(a, b, c))
+    const level = 1 - smooth(69.4, 72, t)
+    if (running) bus.gain.setTargetAtTime(level, when, 0.022)
+    else bus.gain.setValueAtTime(level, when)
+    running = true
+    const height = smooth(50, 840, y)
+    score.play(t, when, rate, 0.7)
+    wind.play(
+      t + 1.7,
+      when,
+      rate,
+      0.168 + 0.053 * height - 0.115 * (smooth(7, 8.68, t) - smooth(9.6, 11.4, t))
     )
-    side.pan.value = pan
-    osc.connect(gain).connect(side).connect(bus)
-    osc.start()
-    return gain.gain
-  }
-  const strings = [43.65, 65.4, 87.3, 98, 130.81, 174.61, 196, 261.63, 293.66, 392].map((hz, i) =>
-    [1, 0.997].map((s, j) =>
-      tone(s * hz, (j ? -0.6 : 0.6) * (i < 3 ? 0.3 : 1), [0, 1, 0.23, 0.1, 0.055, 0.08, 0.03, 0.01])
+    // The first wave leaves the platform at second nine. Only shift the
+    // delay while audible, so a cut to the aerial view doesn't reschedule
+    // hundreds of metres of silent drum tails.
+    const d = distance(-4.4, 15.05, -5.748)
+    const near = 1 / (1 + Math.pow(Math.max(0, d - 6) / 12, 1.32))
+    drum.play(
+      t - 9 - Math.min(d, 330) / 340,
+      when,
+      rate,
+      (0.9 - 0.38 * smooth(63, 67, t)) * near,
+      pan(-4.4, 15.05, -5.748),
+      1100 + 15800 * near
     )
-  )
-  const gong = [73.42, 145, 218.6, 308.3, 457, 697].map((hz, i) =>
-    tone(hz, i % 2 ? -0.24 : 0.24, [0, 1, 0.14, 0.04])
-  )
-  const drum = tone(51, 0, [0, 1, 0.53, 0.29, 0.08, 0.05, 0.025])
-  const knock = tone(127, 0.18, [0, 1, 0.38, 0.27, 0.18, 0.12, 0.14, 0.08, 0.09, 0.07, 0.04])
-  const air = ctx.createBuffer(2, ctx.sampleRate * 5, ctx.sampleRate)
-  for (let c = 0; c < 2; c++) {
-    const a = air.getChannelData(c)
-    for (let j = 0; j < a.length; j++) a[j] = rng() * 2 - 1
-  }
-  const wind = ctx.createBufferSource(),
-    filter = ctx.createBiquadFilter(),
-    level = ctx.createGain()
-  wind.buffer = air
-  wind.loop = true
-  filter.type = 'lowpass'
-  filter.frequency.value = 620
-  wind.connect(filter).connect(level).connect(bus)
-  wind.start()
-  const chords = [
-    [0, 1, 2, 5],
-    [0, 2, 4, 6],
-    [1, 3, 4, 7],
-    [0, 2, 4, 7],
-    [0, 2, 5, 6, 8],
-    [0, 1, 4, 5, 7, 9],
-    [0, 2, 4, 5],
-  ]
-  function mix(t: number, intensity: number, playing: boolean, now = ctx.currentTime) {
-    const send = (a: AudioParam, v: number, s = 0.06) => a.setTargetAtTime(v, now, s)
-    const bar = Math.min(6, Math.floor(t / 10))
-    const f = smooth(7, 10, t % 10)
-    send(bus.gain, (playing ? 0.86 : 0.1) * (1 - smooth(68, 72, t)), 0.09)
-    strings.forEach((pair, i) => {
-      const on =
-        (chords[bar].includes(i) ? 1 - f : 0) + (chords[Math.min(6, bar + 1)].includes(i) ? f : 0)
-      const weight = (i < 3 ? 0.073 : 0.027) * (0.68 + 0.57 * intensity)
-      pair.forEach((gain, j) => send(gain, weight * on * (1 + 0.13 * Math.sin(t * 0.8 + j + i)), 0.19))
-    })
-    const hit = [0, 9, 17, 23, 31, 43, 49, 58, 66].filter((x) => x <= t).pop() ?? 0
-    gong.forEach((g, i) =>
-      send(g, (0.113 / (1 + 0.35 * i)) * Math.exp(-(t - hit) * (0.55 + 0.08 * i)), 0.038)
+    const flag = distance(exampleX, 1.65, exampleZ)
+    const inRanks =
+      (1 - smooth(8, 39, y)) *
+      smooth(40, 53, Math.abs(x)) *
+      (1 - smooth(2998, 3040, Math.max(Math.abs(z), Math.abs(x))))
+    const standard =
+      1 -
+      smooth(
+        4,
+        32,
+        Math.min(
+          distance(39 * Math.sign(x), 9, Math.round(z / 55) * 55),
+          distance(x < 0 ? -9 : 9, 21, -8)
+        )
+      )
+    const hush = smooth(7.25, 8.34, t) - smooth(9.93, 11.17, t)
+    banner.play(
+      t,
+      when,
+      rate,
+      (0.075 * (1 - height) + 0.31 * standard + 0.1 * inRanks) * (1 - 0.78 * hush)
     )
-    const trot = t >= 31 && t < 43
-    const decay = trot
-      ? period * Math.min(...contacts.map((offset) => phase(t / period + leadPhase - offset)))
-      : (t + 7) % 2
-    send(drum, (trot ? 0.127 : t < 9 ? 0 : 0.21) * Math.exp(-decay * (trot ? 24 : 8)), 0.014)
-    send(knock, (trot ? 0.092 : t < 9 ? 0 : 0.115) * Math.exp(-decay * 34), 0.012)
-    send(level.gain, 0.13 + 0.09 * intensity + 0.041 * Math.sin(t * 0.83), 0.1)
-    send(filter.frequency, 610 + intensity * 580 + 180 * Math.sin(t * 0.57), 0.22)
+    sleeves.play(t + 1, when, rate, 0.31 * (1 - smooth(4, 20, flag)), pan(exampleX, 1.6, exampleZ))
+    const active = smooth(9, 15, t) * (1 - smooth(56, 69, t))
+    relay.play(t - 9, when, rate, inRanks * (0.08 + 0.31 * active))
+    const riderZ = (38 - t) * speed
+    const rider = distance(29, 1.1, riderZ)
+    const adjacent = distance(-29, 1.1, -riderZ)
+    const front = 1 - smooth(5, 40, rider)
+    const far = 1 - smooth(6, 87, Math.min(rider, adjacent))
+    const side = pan(29, 1.1, riderZ)
+    hooves.play(t, when, rate, 0.41 * front + 0.095 * far, side, 2400 + 10200 * front)
+    pack.play(t - 29.8, when, rate, 0.372 * far)
+    breath.play(t, when, rate, 0.35 * front, side)
   }
   return { master: master.gain, mix }
 }

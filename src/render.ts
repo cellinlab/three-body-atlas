@@ -27,7 +27,7 @@ export async function prepare({ slug, width, height, fps, start, end, pose, moti
   renderer.setSize(width, height)
   const exhibit = await film.load()
   const audio = new OfflineAudioContext(2, Math.round(48000 * duration), 48000)
-  const synth = exhibit.compose(audio)
+  const synth = await exhibit.compose(audio)
   const fade = Math.min(duration * 0.2, 0.09)
   synth.master
     .setValueAtTime(0, 0)

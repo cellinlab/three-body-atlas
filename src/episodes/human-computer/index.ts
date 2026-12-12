@@ -30,7 +30,7 @@ export async function createExhibit(): Promise<Exhibit> {
   return {
     scene,
     camera,
-    compose,
+    compose: (ctx) => compose(ctx, camera),
     explore: {
       points,
       subject,
