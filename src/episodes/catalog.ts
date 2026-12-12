@@ -1,3 +1,10 @@
+import { chapters as blueChapters } from './blue/chapters.ts'
+import { chapters as canalChapters } from './canal/chapters.ts'
+import { chapters as bunkerChapters } from './bunker/chapters.ts'
+import { chapters as sophonChapters } from './sophon/chapters.ts'
+import { chapters as flatlandChapters } from './flatland/chapters.ts'
+import { chapters as fourthDimensionChapters } from './fourth-dimension/chapters.ts'
+import { chapters as universe647Chapters } from './universe-647/chapters.ts'
 import type { Episode } from '../core/types'
 
 export const catalog: Episode[] = [
@@ -126,11 +133,81 @@ export const catalog: Episode[] = [
       load: async () => (await import('./syzygy/index')).createExhibit(),
     },
   },
-  { id: 'universe-647', name: '647 号小宇宙', english: 'Universe 647', book: '死神永生' },
-  { id: 'fourth-dimension', name: '四维碎块', english: 'The Ring', book: '死神永生' },
-  { id: 'flatland', name: '太阳系二维化', english: 'Flatland', book: '死神永生' },
-  { id: 'sophon', name: '智子展开', english: 'Sophon', book: '三体' },
-  { id: 'bunker', name: '掩体世界', english: 'Bunker World', book: '死神永生' },
-  { id: 'canal', name: '古筝行动', english: 'Guzheng', book: '三体' },
-  { id: 'blue', name: '一千八百九十万年', english: 'Blue Planet', book: '死神永生' },
+  {
+    id: 'universe-647',
+    name: '647 号小宇宙',
+    english: 'Universe 647',
+    book: '死神永生',
+    film: {
+      duration: 72,
+      chapters: universe647Chapters,
+      load: async () => (await import('./universe-647/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'fourth-dimension',
+    name: '四维碎块',
+    english: 'The Ring',
+    book: '死神永生',
+    film: {
+      duration: 72,
+      chapters: fourthDimensionChapters,
+      load: async () => (await import('./fourth-dimension/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'flatland',
+    name: '太阳系二维化',
+    english: 'Flatland',
+    book: '死神永生',
+    film: {
+      duration: 72,
+      chapters: flatlandChapters,
+      load: async () => (await import('./flatland/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'sophon',
+    name: '智子展开',
+    english: 'Sophon',
+    book: '三体',
+    film: {
+      duration: 72,
+      chapters: sophonChapters,
+      load: async () => (await import('./sophon/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'bunker',
+    name: '掩体世界',
+    english: 'Bunker World',
+    book: '死神永生',
+    film: {
+      duration: 72,
+      chapters: bunkerChapters,
+      load: async () => (await import('./bunker/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'canal',
+    name: '古筝行动',
+    english: 'Guzheng',
+    book: '三体',
+    film: {
+      duration: 72,
+      chapters: canalChapters,
+      load: async () => (await import('./canal/index')).createExhibit(),
+    },
+  },
+  {
+    id: 'blue',
+    name: '一千八百九十万年',
+    english: 'Blue Planet',
+    book: '死神永生',
+    film: {
+      duration: 72,
+      chapters: blueChapters,
+      load: async () => (await import('./blue/index')).createExhibit(),
+    },
+  },
 ]

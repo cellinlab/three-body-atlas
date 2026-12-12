@@ -31,13 +31,15 @@ from studio import (
 OUTPUT = Path(__file__).resolve().parents[2] / "public/audio/syzygy"
 
 
-def verify():
-    for line in Path(__file__).with_suffix(".tsv").read_text().splitlines():
+def verify(manifest=None):
+    if manifest is None:
+        manifest = Path(__file__).with_suffix(".tsv")
+    for line in manifest.read_text().splitlines():
         name, digest, url = line.split("\t")
         path = BASE / name
         if not path.exists() and "--fetch" in sys.argv:
             data = subprocess.check_output(
-                ["curl", "-fsSL", "--max-time", "45", "--retry", "2", url]
+                ["curl", "-fsSL", "--max-time", "120", "--retry", "2", url]
             )
             if hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("Remote sample changed: " + name)

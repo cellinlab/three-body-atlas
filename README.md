@@ -1,6 +1,6 @@
 # 三体图集 · Three-Body Atlas
 
-用 Three.js 和 Web Audio 制作的实时科幻展厅。《水滴》《人列计算机》《三日连珠》各有 72 秒的电影。可以随时接管镜头，自由移动、检查细节、保存机位，或把选中的片段导出为视频。
+用 Three.js 和 Web Audio 制作的实时科幻展厅。十集电影，每集 72 秒。可以随时接管镜头，自由移动、检查细节、保存机位，或把选中的片段导出为视频。
 
 ## 本地运行
 
@@ -16,6 +16,18 @@ npm run dev -- --port 5273
 - 《水滴》从 [电影模式](http://127.0.0.1:5273/)、[第 15.36 秒的镜面](http://127.0.0.1:5273/?t=15.36)、[0026 号舰](http://127.0.0.1:5273/?ship=26) 或 [舰队全景](http://127.0.0.1:5273/?focus=fleet) 开始。
 - 《人列计算机》从 [电影模式](http://127.0.0.1:5273/?episode=human-computer)、[三人门](http://127.0.0.1:5273/?episode=human-computer&focus=demo&t=18.8)、[跟随信使](http://127.0.0.1:5273/?episode=human-computer&focus=rider&t=37)、[芯片里的人](http://127.0.0.1:5273/?episode=human-computer&t=56) 或 [整片旗阵](http://127.0.0.1:5273/?episode=human-computer&focus=whole&t=45) 开始。
 - 《三日连珠》从 [电影模式](http://127.0.0.1:5273/?episode=syzygy)、[离地的旗手](http://127.0.0.1:5273/?episode=syzygy&focus=witness&t=18)、[悬空的石台](http://127.0.0.1:5273/?episode=syzygy&t=32.5) 或 [三星侧视](http://127.0.0.1:5273/?episode=syzygy&focus=side&t=52) 开始。
+
+| 集数 | 从头看 | 直接进入探索 | 场景说明 |
+| --- | --- | --- | --- |
+| 04 | [647 号小宇宙](http://127.0.0.1:5273/?episode=universe-647) | [跟着小鱼从一团水游到另一团水](http://127.0.0.1:5273/?episode=universe-647&t=59&focus=fish) | [田园与生态球](docs/universe-647.md) |
+| 05 | [四维碎块](http://127.0.0.1:5273/?episode=fourth-dimension) | [从环壁看魔戒坠入三维](http://127.0.0.1:5273/?episode=fourth-dimension&t=53&focus=ring) | [正二十四胞体与点阵](docs/fourth-dimension.md) |
+| 06 | [太阳系二维化](http://127.0.0.1:5273/?episode=flatland) | [从侧面观察地球展开](http://127.0.0.1:5273/?episode=flatland&t=26&focus=earth) | [行星剖层与平面](docs/flatland.md) |
+| 07 | [智子展开](http://127.0.0.1:5273/?episode=sophon) | [沿着蚀刻船看电路生长](http://127.0.0.1:5273/?episode=sophon&t=45&focus=worker) | [薄膜与镜球](docs/sophon.md) |
+| 08 | [掩体世界](http://127.0.0.1:5273/?episode=bunker) | [从亚洲一号轴心看整座城市](http://127.0.0.1:5273/?episode=bunker&t=30&focus=axis) | [街区、城壳与木星](docs/bunker.md) |
+| 09 | [古筝行动](http://127.0.0.1:5273/?episode=canal) | [近看烟囱色带错位](http://127.0.0.1:5273/?episode=canal&t=36&focus=stack) | [船体、航迹与河面](docs/canal.md) |
+| 10 | [一千八百九十万年](http://127.0.0.1:5273/?episode=blue) | [读岩层里的信](http://127.0.0.1:5273/?episode=blue&t=54&focus=stone) | [蓝星与紫色森林](docs/blue.md) |
+
+第四至十集各有五个探索地标。按空格播放，按 M 开声音。每集都有独立的[配乐与声音设计](docs/atlas-audio.md)。整套场景受刘慈欣《三体》系列启发，采用原创造型和摄影。天体距离、运动和时间经过编排，各集说明列出了模型、素材与取舍。
 
 ## 自由探索
 
@@ -44,7 +56,7 @@ npm run dev -- --port 5273
 本地开发或预览服务提供导出，需要 Google Chrome 和带 libx264 的 FFmpeg。普通静态托管可浏览和预览镜头，无法调用本地编码器。
 
 1. 右上角点「导出」。选择整片、一个章节或精确到小数秒的起止时间。「从当前帧开始」默认截取接下来的 4 秒。
-2. 保留导演运镜，或者先在探索中取景，再选择固定、环绕或推近。自选机位以当前世界坐标取景，时间继续推进，离开镜头的物体不会被自动追踪。
+2. 保留导演运镜，或者先在探索中取景，再选择固定、环绕或推近。自选机位以当前世界坐标取景，时间继续推进，离开镜头的物体不会被自动追踪。第 4、10 集的不同场景采用独立比例，自选机位请在一个场景内截取，跨场景建议保留导演运镜。
 3. 点「预览」检查 16∶9 构图，按 Esc 或「返回导出」调整。可选 720p 和 1080p，均为 24 fps、H.264 视频与 48 kHz 双声道 AAC。网页静音不影响成片配乐。
 4. 开始后可关闭面板，稍后从同一入口看进度、取消或下载。刷新页面会丢失当前任务入口。已完成的文件保留在项目的 `exports/` 中。
 
@@ -54,6 +66,13 @@ npm run dev -- --port 5273
 npm run render -- droplet
 npm run render -- human-computer
 npm run render -- syzygy
+npm run render -- universe-647
+npm run render -- fourth-dimension
+npm run render -- flatland
+npm run render -- sophon
+npm run render -- bunker
+npm run render -- canal
+npm run render -- blue
 npm run render -- syzygy --start 47 --end 72 --fps 60
 npm run render -- human-computer --start 31 --end 43
 npm run render -- human-computer --start 56 --end 66 --fps 60
@@ -117,9 +136,9 @@ npm run build
 npm run preview
 ```
 
-浏览器测试需要本机 Chrome，覆盖电影接管、15.36 秒缩放、倒影选船、舰体局部聚焦、保存机位、预览、剧集切换、旗阵点选、整列求和、信使跟拍、三星视角切换、恒星点选和多种屏幕尺寸。
+浏览器测试需要本机 Chrome，覆盖电影接管、15.36 秒缩放、倒影选船、舰体局部聚焦、保存机位、预览、剧集切换、旗阵点选、整列求和、信使跟拍、三星视角切换、恒星点选、第四至十集的 35 个地标、跨场景取景和多种屏幕尺寸。
 
-[剧集目录](src/episodes/catalog.ts) 已登记十个主题，前三集已可运行。增加下一期时，在 `src/episodes/<id>/` 实现 [Exhibit](src/core/types.ts)，再为对应条目注册时长、章节、动态加载函数。
+[剧集目录](src/episodes/catalog.ts) 已有十集可播放。新增剧集可复用[通用场景入口](src/episodes/exhibit.ts)，提供分镜、地标、更新函数与音轨。也可在 `src/episodes/<id>/` 实现 [Exhibit](src/core/types.ts)，再为对应条目注册时长、章节、动态加载函数。
 
 - 用绝对时间计算场景和配乐，用固定种子生成随机效果。播放器和导出器都调用同一个 `frame`。
 - 在没有 `view.pose` 时计算导演镜头。有机位时直接使用它，场景物体与摄影分开求值。参考[镜头](src/episodes/droplet/camera.ts)与[场景布局](src/episodes/droplet/layout.ts)。

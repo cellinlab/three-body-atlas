@@ -18,6 +18,8 @@ export type Inspection = {
     choices: { name: string; time: number; from?: number; target?: string; active: boolean }[]
   } | null
   count?: number
+  // A change of coordinate space invalidates the previous camera and target.
+  space?: (t: number) => string
   subject: (t: number) => string
   recall?: (id: string, t: number) => number
   label: (id: string) => string

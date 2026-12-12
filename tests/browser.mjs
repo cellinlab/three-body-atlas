@@ -1,5 +1,6 @@
 // Exercise real WebGL and pointer events, without writing any movies.
 import assert from 'node:assert/strict'
+import { testSeason } from './season.mjs'
 import { testSound } from './sound.mjs'
 import { createHash } from 'node:crypto'
 import { chromium } from 'playwright'
@@ -333,6 +334,7 @@ try {
   assert(await field('#preview-back').isVisible())
   await click('#preview-back')
   await click('#close')
+  await testSeason({ page, field, click, settle, frame, jump })
   assert.deepEqual(faults, [])
   console.log('Passed Syzygy tracking, clock reversal, stellar occlusion, controls and film preview.')
   console.log(

@@ -348,11 +348,11 @@ main.rolling #visit {
     padding: 0 0.7em;
   }
 }
-:is([data-episode='human-computer'], [data-episode='syzygy']) #english {
+main:not([data-episode='droplet']) #english {
   font-size: 0.24em;
   letter-spacing: 0.55em;
 }
-:is([data-episode='human-computer'], [data-episode='syzygy']) #name {
+main:not([data-episode='droplet']) #name {
   font-size: 0.89em;
 }
 :is([data-episode='human-computer'], [data-episode='syzygy']) .glass,
@@ -395,13 +395,13 @@ main.rolling #visit {
   padding: 0 8px;
 }
 @media (max-width: 820px) {
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #english {
+  main:not([data-episode='droplet']) #english {
     display: none;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #name {
+  main:not([data-episode='droplet']) #name {
     font-size: 0.74em;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
+  main:not([data-episode='droplet']) #destinations button {
     padding: 0 0.74em;
   }
   #inspection {
@@ -466,50 +466,50 @@ main.previewing #markers {
   }
 }
 @media (max-height: 540px) and (min-width: 625px) {
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #instruments {
+  main:not([data-episode='droplet']) #instruments {
     display: flex;
     justify-content: center;
     gap: 8px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #subject {
+  main:not([data-episode='droplet']) #subject {
     display: none;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection {
+  main:not([data-episode='droplet']) #inspection {
     position: static;
     transform: none;
     order: -1;
     font-size: 11px;
     padding: 1px 4px 1px 8px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection span {
+  main:not([data-episode='droplet']) #inspection span {
     padding: 0 6px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection button {
+  main:not([data-episode='droplet']) #inspection button {
     padding: 0 5px;
     min-height: 29px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
+  main:not([data-episode='droplet']) #destinations button {
     padding: 0 0.65em;
   }
 }
 @media (max-height: 540px) and (min-width: 625px) and (max-width: 710px) {
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #instruments {
+  main:not([data-episode='droplet']) #instruments {
     gap: 4px;
     left: 4px;
     right: 4px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection {
+  main:not([data-episode='droplet']) #inspection {
     font-size: 10.5px;
     padding-left: 4px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection span {
+  main:not([data-episode='droplet']) #inspection span {
     padding: 0 4px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #inspection button {
+  main:not([data-episode='droplet']) #inspection button {
     padding: 0 4px;
     font-size: 12px;
   }
-  :is([data-episode='human-computer'], [data-episode='syzygy']) #destinations button {
+  main:not([data-episode='droplet']) #destinations button {
     padding: 0 0.44em;
   }
 }
@@ -547,4 +547,11 @@ main.previewing #markers {
     min-width: 26px;
     padding: 0 3px;
   }
+}
+
+main[data-episode='blue'] #name {
+  font-size: min(0.82em, 9vw);
+}
+main[data-episode='universe-647'] #name {
+  font-size: min(0.86em, 10vw);
 }

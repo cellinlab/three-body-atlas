@@ -161,6 +161,7 @@ export function createExplorer(world: Inspection, host: Host) {
     if (ship(id)) lastShip = 'ship:' + shipIndex(id)
     const requested = world.recall?.(id, host.time()) ?? host.time()
     if (requested !== host.time()) {
+      if (world.space?.(requested) !== world.space?.(at)) immediate = true
       host.jump(requested)
       host.toast('已回到 ' + clock(requested) + ' 查看目标')
     }
@@ -289,13 +290,21 @@ export function createExplorer(world: Inspection, host: Host) {
     if (moved && free) host.dirty()
     if (!free) return
     const t = host.time()
-    if (at !== t && active) {
+    if (at !== t && world.space && world.space(at) !== world.space(t)) {
+      // No meaningful flight joins a landscape and a microscopic diorama.
+      // Reframe without pausing playback or losing free navigation.
+      active = world.subject(t)
+      nav.set(world.focus(active, t, aspect()))
+      sync()
+    } else if (at !== t && active) {
       readout()
       const prev = world.position(active, at),
         next = world.position(active, t)
       if (prev && next) nav.shift(next.sub(prev))
       else if (!next) {
-        host.toast('该舰已消失，可倒回时间轴重新查看')
+        host.toast(
+          ship(active) ? '该舰已消失，可倒回时间轴重新查看' : '目标已离开当前场景，可倒回时间轴重新查看'
+        )
         active = ''
         sync()
       }
